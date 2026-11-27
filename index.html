@@ -6,13 +6,11 @@
   <title>PocketOS — Hand-Colored Sketchbook Mini-Phone</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Architects+Daughter&family=Patrick+Hand&display=swap" rel="stylesheet">
   <style>
-    /* =========================================================================
-       POCKETOS DESIGN TOKENS — HAND-COLORED SKETCHBOOK & BALLPOINT INK
-       ========================================================================= */
     :root {
       --wallpaper-rgb: 247, 241, 226;
       --ink: #163769;
@@ -74,7 +72,6 @@
       background-image: radial-gradient(rgba(220, 232, 255, 0.06) 1px, transparent 0);
     }
 
-    /* Hand-inked organic borders & marker/gouache card style */
     .sketch-frame {
       border: 2.2px solid var(--ink);
       border-radius: 16px 20px 15px 19px / 18px 15px 20px 16px;
@@ -109,7 +106,6 @@
       );
     }
 
-    /* Mobile-First PocketOS Chassis */
     .pocket-phone {
       width: 100vw;
       height: 100dvh;
@@ -136,7 +132,6 @@
       }
     }
 
-    /* Drag-and-drop 2D icon tiles */
     .app-tile-btn {
       transition: transform 0.24s cubic-bezier(0.34, 1.56, 0.64, 1);
     }
@@ -160,7 +155,6 @@
       background-color: var(--card-alt);
     }
 
-    /* App Screen Transitions */
     .app-screen {
       position: absolute;
       inset: 0;
@@ -186,7 +180,6 @@
       inset: 0;
     }
 
-    /* Thick Kraft Paper Journal Cover */
     .kraft-cover {
       background-color: #bc9266;
       background-image:
@@ -198,7 +191,6 @@
       color: #2b1707;
     }
 
-    /* 1990s Filter: exposure -1.6, contrast +1.2, shadows +8.4, saturation -1.0, clarity +2.5, fade +3.2 */
     .filter-1990s {
       filter: brightness(0.94) contrast(1.08) saturate(0.94) sepia(0.14);
     }
@@ -244,12 +236,8 @@
 </head>
 <body>
 
-  <!-- PocketOS Phone Chassis -->
   <div id="pocketPhone" class="pocket-phone">
-
-    <!-- Top Status + Theme + RGB Wallpaper Bar -->
     <header class="relative z-20 px-3.5 pt-2 pb-2 border-b-2 border-dashed space-y-2" style="border-color: var(--ink-faint); background: var(--surface);">
-      <!-- Row 1: Real Device Clock + Real Battery % -->
       <div class="flex items-center justify-between text-xs font-bold">
         <div class="flex items-center gap-1.5">
           <span id="icoSignal"></span>
@@ -264,7 +252,6 @@
         </div>
       </div>
 
-      <!-- Row 2: Light/Dark Mode Toggle + Preset Solid Colors + Custom RGB Bar with Live Preview Square -->
       <div class="flex items-center justify-between gap-2">
         <div class="flex items-center gap-1 shrink-0">
           <button onclick="setThemeMode('light')" id="btnThemeLight" title="Light Mode" class="sketch-btn px-2 py-1 text-[11px] font-bold flex items-center gap-1" style="background: var(--card);">
@@ -277,10 +264,8 @@
           </button>
         </div>
 
-        <!-- Preset Solid Swatches -->
         <div id="swatchRow" class="flex items-center gap-1 overflow-x-auto py-0.5"></div>
 
-        <!-- Custom RGB Bar + Live Preview Square -->
         <div class="flex items-center gap-1 shrink-0">
           <div class="flex items-center gap-0.5 px-1.5 py-0.5 rounded-xl border-2 text-[10px] font-bold" style="background: var(--card); border-color: var(--ink);">
             <input id="rgbR" type="number" min="0" max="255" value="247" oninput="onRgbChange()" aria-label="Red" class="w-7 bg-transparent text-center outline-none">
@@ -294,14 +279,11 @@
       </div>
     </header>
 
-    <!-- HOME SCREEN: ONLY THE 8 DRAG-AND-DROP APP ICONS -->
     <main id="homeScreen" class="flex-1 flex flex-col justify-center px-4 py-4 overflow-y-auto scroll-thin">
       <div id="homeIconGrid" class="grid grid-cols-4 gap-x-3 gap-y-5"></div>
     </main>
 
-    <!-- ===================================================================== -->
-    <!-- APP 1: POCKET JOURNAL                                                 -->
-    <!-- ===================================================================== -->
+    <!-- APP 1: POCKET JOURNAL -->
     <section id="app-journal" class="app-screen">
       <div class="flex items-center justify-between px-3.5 py-2.5 border-b-2" style="border-color: var(--ink); background: var(--card);">
         <button onclick="closeApp()" class="sketch-btn px-2.5 py-1 text-xs font-bold flex items-center gap-1" style="background: var(--card-alt);">
@@ -313,9 +295,7 @@
       <div id="journalBody" class="flex-1 overflow-y-auto scroll-thin p-3.5"></div>
     </section>
 
-    <!-- ===================================================================== -->
-    <!-- APP 2: BOOKSHELF                                                      -->
-    <!-- ===================================================================== -->
+    <!-- APP 2: BOOKSHELF -->
     <section id="app-books" class="app-screen">
       <div id="booksTopBar" class="flex items-center justify-between px-3.5 py-2.5 border-b-2" style="border-color: var(--ink); background: var(--card);">
         <button onclick="closeApp()" class="sketch-btn px-2.5 py-1 text-xs font-bold flex items-center gap-1" style="background: var(--card-alt);">
@@ -327,9 +307,7 @@
       <div id="booksBody" class="flex-1 overflow-y-auto scroll-thin p-3.5 flex flex-col justify-between"></div>
     </section>
 
-    <!-- ===================================================================== -->
-    <!-- APP 3: DISCMAN '94 MUSIC PLAYER                                       -->
-    <!-- ===================================================================== -->
+    <!-- APP 3: DISCMAN '94 MUSIC PLAYER -->
     <section id="app-music" class="app-screen">
       <div class="flex items-center justify-between px-3.5 py-2.5 border-b-2" style="border-color: var(--ink); background: var(--card);">
         <button onclick="closeApp()" class="sketch-btn px-2.5 py-1 text-xs font-bold flex items-center gap-1" style="background: var(--card-alt);">
@@ -341,9 +319,7 @@
       <div id="musicBody" class="flex-1 overflow-y-auto scroll-thin p-3.5 flex flex-col justify-between"></div>
     </section>
 
-    <!-- ===================================================================== -->
-    <!-- APP 4: PEOPLE & MESSAGES                                              -->
-    <!-- ===================================================================== -->
+    <!-- APP 4: PEOPLE & MESSAGES -->
     <section id="app-people" class="app-screen">
       <div class="flex items-center justify-between px-3.5 py-2.5 border-b-2" style="border-color: var(--ink); background: var(--card);">
         <button onclick="closeApp()" class="sketch-btn px-2.5 py-1 text-xs font-bold flex items-center gap-1" style="background: var(--card-alt);">
@@ -355,9 +331,7 @@
       <div id="peopleBody" class="flex-1 overflow-y-auto scroll-thin p-3.5"></div>
     </section>
 
-    <!-- ===================================================================== -->
-    <!-- APP 5: LUNAR RESEARCH STATION                                         -->
-    <!-- ===================================================================== -->
+    <!-- APP 5: LUNAR RESEARCH STATION -->
     <section id="app-research" class="app-screen">
       <div class="flex items-center justify-between px-3.5 py-2.5 border-b-2" style="border-color: var(--ink); background: var(--card);">
         <button onclick="closeApp()" class="sketch-btn px-2.5 py-1 text-xs font-bold flex items-center gap-1" style="background: var(--card-alt);">
@@ -369,23 +343,19 @@
       <div id="researchBody" class="flex-1 overflow-y-auto scroll-thin p-3.5"></div>
     </section>
 
-    <!-- ===================================================================== -->
-    <!-- APP 6: MAPS (GOOGLE MAPS + BLUE DOT + SEARCH + LONG-PRESS SAVE)       -->
-    <!-- ===================================================================== -->
+    <!-- APP 6: MAPS (MAP + SEARCH BAR ONLY) -->
     <section id="app-maps" class="app-screen">
       <div class="flex items-center justify-between px-3.5 py-2.5 border-b-2" style="border-color: var(--ink); background: var(--card);">
         <button onclick="closeApp()" class="sketch-btn px-2.5 py-1 text-xs font-bold flex items-center gap-1" style="background: var(--card-alt);">
           <span id="icoBackMaps"></span><span>Home</span>
         </button>
         <h1 class="text-sm font-bold">Maps</h1>
-        <button onclick="locateUserNow()" class="sketch-btn px-2 py-0.5 text-[11px] font-bold" style="background: var(--card-alt);">Locate</button>
+        <span class="text-[11px] font-bold opacity-75">Map</span>
       </div>
       <div id="mapsBody" class="flex-1 overflow-y-auto scroll-thin p-3.5"></div>
     </section>
 
-    <!-- ===================================================================== -->
-    <!-- APP 7: CAMERA (1990s FILTER, UN-PIXELATED, FRONT/BACK, ZOOM)          -->
-    <!-- ===================================================================== -->
+    <!-- APP 7: CAMERA -->
     <section id="app-camera" class="app-screen">
       <div class="flex items-center justify-between px-3.5 py-2.5 border-b-2" style="border-color: var(--ink); background: var(--card);">
         <button onclick="closeApp()" class="sketch-btn px-2.5 py-1 text-xs font-bold flex items-center gap-1" style="background: var(--card-alt);">
@@ -399,9 +369,7 @@
       <div id="cameraBody" class="flex-1 overflow-y-auto scroll-thin p-3.5 flex flex-col justify-between"></div>
     </section>
 
-    <!-- ===================================================================== -->
-    <!-- APP 8: PHOTOS (ALBUMS, VIDEO PLAYBACK & DOUBLE DELETE CONFIRMATION)   -->
-    <!-- ===================================================================== -->
+    <!-- APP 8: PHOTOS -->
     <section id="app-photos" class="app-screen">
       <div class="flex items-center justify-between px-3.5 py-2.5 border-b-2" style="border-color: var(--ink); background: var(--card);">
         <button onclick="closeApp()" class="sketch-btn px-2.5 py-1 text-xs font-bold flex items-center gap-1" style="background: var(--card-alt);">
@@ -415,34 +383,30 @@
       <div id="photosBody" class="flex-1 overflow-y-auto scroll-thin p-3.5"></div>
     </section>
 
-    <!-- Toast Notification Banner -->
     <div id="pocketToast" class="pointer-events-none fixed bottom-6 left-1/2 -translate-x-1/2 z-50 px-4 py-1.5 rounded-full text-xs font-bold border-2 opacity-0 transition-all duration-300" style="background: var(--card); border-color: var(--ink); color: var(--ink); box-shadow: 2px 2px 0px var(--ink);"></div>
-
   </div>
 
-  <!-- Modal Container (Chat Live Camera, Double-Delete Prompts, Element & Upload Modals) -->
   <div id="pocketModal" class="hidden fixed inset-0 z-50 bg-black/60 flex items-center justify-center p-4">
     <div id="pocketModalBox" class="sketch-frame w-full max-w-sm p-4 max-h-[88dvh] overflow-y-auto scroll-thin anim-pop" style="background: var(--card); color: var(--ink);"></div>
   </div>
 
 <script>
-  const POCKETOS_SUPABASE_CONFIG = {
-    url: "https://bbncjgdrkcejkpugnplr.supabase.co",
-    anonKey: "sb_publishable_ssZNM0rXKoJe1ycSzUY5bw_cP9Ho2B6"
-  };
-</script>
+const POCKETOS_SUPABASE_CONFIG = {
+  url: "https://bbncjgdrkcejkpugnplr.supabase.co",
+  anonKey: "sb_publishable_ssZNM0rXKoJe1ycSzUY5bw_cP9Ho2B6"
+};
 
-<script>
-/* ============================================================================
-   PDF.JS WORKER CONFIG
-   ============================================================================ */
+const pocketosSupabase = window.supabase
+  ? window.supabase.createClient(
+      POCKETOS_SUPABASE_CONFIG.url,
+      POCKETOS_SUPABASE_CONFIG.anonKey
+    )
+  : null;
+
 if (window.pdfjsLib) {
   pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
 }
 
-/* ============================================================================
-   HAND-COLORED 2D SKETCHBOOK MINI-ILLUSTRATIONS (ZERO EMOJIS ANYWHERE)
-   ============================================================================ */
 const SKETCH_ICONS = {
   back: `<svg viewBox="0 0 18 18" class="w-3.5 h-3.5 stroke-current fill-none" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 4 L5.5 9 L11 14"/></svg>`,
   signal: `<svg viewBox="0 0 18 14" class="w-4 h-3 stroke-current fill-none" stroke-width="2" stroke-linecap="round"><line x1="2.5" y1="12" x2="2.5" y2="9"/><line x1="7" y1="12" x2="7" y2="6.5"/><line x1="11.5" y1="12" x2="11.5" y2="4"/><line x1="15.5" y1="12" x2="15.5" y2="1.5"/></svg>`,
@@ -463,14 +427,9 @@ const SKETCH_ICONS = {
   plant: `<svg viewBox="0 0 28 36" class="w-7 h-9 shrink-0 stroke-current fill-none" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><polygon points="8,24 20,24 18.5,34 9.5,34" fill="#e66a3c" fill-opacity="0.75"/><path d="M14 24 C14 16, 8 12, 4 14 C7 18, 11 20, 14 24 Z" fill="#69a83c" fill-opacity="0.85"/><path d="M14 22 C14 13, 20 8, 24 11 C21 16, 17 18, 14 22 Z" fill="#69a83c" fill-opacity="0.85"/><path d="M14 22 C14 11, 13 6, 14 3" stroke-width="2"/></svg>`,
   candle: `<svg viewBox="0 0 22 36" class="w-5 h-9 shrink-0 stroke-current fill-none" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M11 3 C8.5 6.5, 9 10, 11 11.5 C13 10, 13.5 6.5, 11 3 Z" fill="#f7cf3b"/><rect x="6" y="13" width="10" height="21" rx="2" fill="#fffdf7"/><path d="M6 16 Q8.5 19 10.5 16 Q13 19 16 16" stroke-width="1.5"/></svg>`,
   folder: `<svg viewBox="0 0 18 16" class="w-4 h-3.5 inline-block stroke-current fill-none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M1.5 3.5 H6.5 L8 5.5 H16.5 V13.5 H1.5 Z" fill="#f7cf3b" fill-opacity="0.55"/></svg>`,
-  lock: `<svg viewBox="0 0 16 16" class="w-3.5 h-3.5 inline-block stroke-current fill-none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3.2" y="7.2" width="9.6" height="6.8" rx="1.6" fill="#f7cf3b" fill-opacity="0.5"/><path d="M5.5 7.2 V5 A2.5 2.5 0 0 1 10.5 5 V7.2"/></svg>`,
-  pen: `<svg viewBox="0 0 16 16" class="w-3.5 h-3.5 inline-block stroke-current fill-none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M11.5 2.5 L13.5 4.5 L6 12 L3 13 L4 10 Z" fill="#f7cf3b" fill-opacity="0.5"/></svg>`,
-  pin: `<svg viewBox="0 0 18 18" class="w-4 h-4 inline-block stroke-current fill-none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 15.5 C9 15.5 14 10.8 14 7 A5 5 0 1 0 4 7 C4 10.8 9 15.5 9 15.5 Z" fill="#e66a3c" fill-opacity="0.7"/><circle cx="9" cy="7" r="1.8" fill="#fffdf7"/></svg>`
+  pen: `<svg viewBox="0 0 16 16" class="w-3.5 h-3.5 inline-block stroke-current fill-none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M11.5 2.5 L13.5 4.5 L6 12 L3 13 L4 10 Z" fill="#f7cf3b" fill-opacity="0.5"/></svg>`
 };
 
-/* ============================================================================
-   HOME SCREEN 8 APP ICONS (DRAG-AND-DROP REORDERABLE)
-   ============================================================================ */
 const HOME_APPS_META = {
   journal: {
     label: 'Journal',
@@ -506,11 +465,7 @@ const HOME_APPS_META = {
   }
 };
 
-/* ============================================================================
-   APPLICATION STATE & STORAGE
-   ============================================================================ */
-const STORAGE_KEY = 'pocketos_release_v1';
-const ACCOUNTS_KEY = 'pocketos_accounts_release_v1';
+const STORAGE_KEY = 'pocketos_fresh_v1';
 
 const PRESET_RGBS = [
   [247, 241, 226],
@@ -536,61 +491,7 @@ const defaultState = {
       pages: [
         {
           id: 'j26-p1',
-          text: 'Tap anywhere on this page to write. Use + Add Element for custom-day trackers, charts, to-do lists, and voice notes.',
-          elements: [
-            {
-              id: 'el-h1',
-              type: 'habit',
-              title: 'Morning Walk Habit',
-              daysCount: 10,
-              widthPct: 100,
-              days: Array(10).fill(false).map((_, i) => i < 3)
-            },
-            {
-              id: 'el-t1',
-              type: 'todo',
-              title: 'Quiet Checklist',
-              widthPct: 100,
-              items: [
-                { id: 'td1', text: 'Read 15 pages of a book', done: true },
-                { id: 'td2', text: 'Step outside for fresh air', done: false }
-              ]
-            }
-          ]
-        }
-      ]
-    },
-    '2025': {
-      year: '2025',
-      editable: false,
-      blackCanvas: true,
-      pageIdx: 0,
-      pages: [
-        {
-          id: 'j25-p1',
-          text: '2025 Notebook Archive — Read-only year. Kept quiet notes from slow afternoons and long walks.',
-          elements: [
-            {
-              id: 'el-c25',
-              type: 'chart',
-              title: '2025 Reading Pace',
-              daysCount: 5,
-              widthPct: 100,
-              values: [4, 7, 6, 8, 9]
-            }
-          ]
-        }
-      ]
-    },
-    '2024': {
-      year: '2024',
-      editable: false,
-      blackCanvas: true,
-      pageIdx: 0,
-      pages: [
-        {
-          id: 'j24-p1',
-          text: '2024 Notebook Archive — Read-only year. First pages sketched out for PocketOS.',
+          text: '',
           elements: []
         }
       ]
@@ -598,113 +499,30 @@ const defaultState = {
   },
   openJournalYear: null,
 
-  books: [
-    {
-      id: 'bk-1',
-      title: 'The Quiet Shore',
-      color: '#e66a3c',
-      heightPx: 128,
-      widthPx: 44,
-      coverDataUrl: '',
-      pdfDataUrl: '',
-      currentPage: 1,
-      totalPages: 3,
-      samplePages: [
-        'Page 1 — The Quiet Shore\n\nLow tide left ribbons of sea glass along the warm stones. No feeds, no urgency, only waves.',
-        'Page 2 — Lanterns at Dusk\n\nAlong the harbor wall, small warm lamps flickered awake one by one as evening settled.',
-        'Page 3 — Unhurried Hours\n\nReading a real page feels like stepping into another room where time moves at walking speed.'
-      ]
-    },
-    {
-      id: 'bk-2',
-      title: 'Starlight Notes',
-      color: '#69a83c',
-      heightPx: 140,
-      widthPx: 48,
-      coverDataUrl: '',
-      pdfDataUrl: '',
-      currentPage: 1,
-      totalPages: 2,
-      samplePages: [
-        'Page 1 — Starlight Notes\n\nLight travels quietly across vast distances before reaching our eyes on a clear night.',
-        'Page 2 — Moon Dust & Silence\n\nA stranded station on the lunar ridge records every question born out of curiosity.'
-      ]
-    }
-  ],
+  books: [],
   readingBookId: null,
   readerExpanded: false,
   readerZoom: 1,
 
-  cds: [
-    {
-      id: 'cd-1',
-      name: 'Sunday Tape Mix',
-      coverDataUrl: '',
-      tracks: [
-        { id: 'tr-1', name: 'Morning Kettle', durationSec: 18, freq: 261.63, audioUrl: '' },
-        { id: 'tr-2', name: 'Yellow Sky Sketch', durationSec: 22, freq: 329.63, audioUrl: '' },
-        { id: 'tr-3', name: 'Walkman Hum', durationSec: 16, freq: 392.00, audioUrl: '' }
-      ]
-    },
-    {
-      id: 'cd-2',
-      name: 'Late Night Drift',
-      coverDataUrl: '',
-      tracks: [
-        { id: 'tr-4', name: 'Crater Wind', durationSec: 20, freq: 293.66, audioUrl: '' },
-        { id: 'tr-5', name: 'Paperback Page', durationSec: 19, freq: 349.23, audioUrl: '' }
-      ]
-    }
-  ],
-  activeCdId: 'cd-1',
+  cds: [],
+  activeCdId: null,
   activeTrackIdx: 0,
   isPlaying: false,
   shuffleOn: false,
   trackElapsedSec: 0,
 
   signedInUser: null,
-  incomingRequests: ['mina.moon'],
+  incomingRequests: [],
   sentRequests: [],
-  connections: ['tariq_95'],
+  connections: [],
   activeChatPeer: null,
-  chats: {
-    'tariq_95': [
-      { id: 'm1', sender: 'tariq_95', type: 'text', text: 'Hey! Glad we only talk with people we actually know here.', time: '09:12 PM' }
-    ],
-    'mina.moon': [
-      { id: 'm2', sender: 'mina.moon', type: 'text', text: 'Hi! Want to connect on PocketOS?', time: '08:40 PM' }
-    ],
-    'noor.reads': [
-      { id: 'm3', sender: 'noor.reads', type: 'text', text: 'Finished a whole chapter without checking my phone once!', time: '07:55 PM' }
-    ]
-  },
+  chats: {},
 
   researchFolders: [
     {
       id: 'all-chats',
       name: 'all chats',
       isAllChats: true,
-      chats: [
-        {
-          id: 'rc-init-1',
-          name: 'Moon Gravity',
-          messages: [
-            { role: 'user', text: 'Why is gravity on the Moon weaker than on Earth?' },
-            { role: 'bot', text: 'The Moon has roughly one-sixth of Earth’s surface gravity because its mass is about 1.2% of Earth’s and its radius is smaller.' }
-          ]
-        }
-      ]
-    },
-    {
-      id: 'fld-space',
-      name: 'Lunar & Stars',
-      isAllChats: false,
-      chats: []
-    },
-    {
-      id: 'fld-books',
-      name: 'Books & Authors',
-      isAllChats: false,
       chats: []
     }
   ],
@@ -712,62 +530,35 @@ const defaultState = {
   activeResearchChatId: null,
   researchTyping: false,
 
-  mapCenterLat: 31.9539,
-  mapCenterLng: 35.9106,
-  mapZoom: 15,
   mapSearchQuery: '',
-  savedPlaces: [
-    { id: 'pl-1', name: 'Cedar Park', lat: 31.9620, lng: 35.9180 },
-    { id: 'pl-2', name: 'Quiet Library', lat: 31.9495, lng: 35.9050 }
-  ],
 
   camFacing: 'environment',
   camZoom: 1.0,
-  albums: ['All Photos', '90s Sketches', 'Walks'],
+  albums: ['All Photos'],
   activeAlbum: 'All Photos',
   photos: []
 };
 
-const defaultAccounts = [
-  { username: 'mina.moon', password: '123' },
-  { username: 'tariq_95', password: '123' },
-  { username: 'noor.reads', password: '123' }
-];
-
 let state = loadAppState();
-let accountsDb = loadAccountsDb();
 
 function loadAppState() {
   try {
     const raw = localStorage.getItem(STORAGE_KEY);
     if (!raw) return structuredClone(defaultState);
     const parsed = JSON.parse(raw);
-    return { ...structuredClone(defaultState), ...parsed };
+    const merged = { ...structuredClone(defaultState), ...parsed };
+    merged.journals = {
+      '2026': parsed?.journals?.['2026'] || structuredClone(defaultState.journals['2026'])
+    };
+    return merged;
   } catch (err) {
     return structuredClone(defaultState);
-  }
-}
-
-function loadAccountsDb() {
-  try {
-    const raw = localStorage.getItem(ACCOUNTS_KEY);
-    if (!raw) return structuredClone(defaultAccounts);
-    const parsed = JSON.parse(raw);
-    return Array.isArray(parsed) && parsed.length ? parsed : structuredClone(defaultAccounts);
-  } catch (err) {
-    return structuredClone(defaultAccounts);
   }
 }
 
 function saveAppState() {
   try {
     localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-  } catch (err) {}
-}
-
-function saveAccountsDb() {
-  try {
-    localStorage.setItem(ACCOUNTS_KEY, JSON.stringify(accountsDb));
   } catch (err) {}
 }
 
@@ -1010,6 +801,9 @@ function closeApp() {
   state.activeApp = null;
 }
 
+/* ============================================================================
+   APP 1: POCKET JOURNAL (2026 ONLY, STARTING EMPTY AT 0)
+   ============================================================================ */
 let draggedJournalElIdx = null;
 
 function renderJournal() {
@@ -1018,39 +812,31 @@ function renderJournal() {
   const yr = state.openJournalYear;
 
   if (!yr) {
-    badge.textContent = 'Stack';
-    const years = Object.keys(state.journals).sort((a, b) => Number(b) - Number(a));
+    badge.textContent = '2026';
+    const j = state.journals['2026'];
+    const filledCount = j.pages.reduce((acc, p) => acc + p.elements.length + (p.text.trim() ? 1 : 0), 0);
+    const heightPx = Math.min(114, Math.max(64, 58 + j.pages.length * 8 + filledCount * 4));
     body.innerHTML = `
       <div class="anim-pop space-y-3">
-        <p class="text-xs opacity-80">Newest year sits on top. Spine thickness reflects pages &amp; elements. Past years are read-only.</p>
-        <div class="flex flex-col gap-3">
-          ${years.map((y) => {
-            const j = state.journals[y];
-            const filledCount = j.pages.reduce((acc, p) => acc + p.elements.length + (p.text.trim() ? 1 : 0), 0);
-            const heightPx = Math.min(114, Math.max(58, 48 + j.pages.length * 10 + filledCount * 4));
-            return `
-              <button onclick="openJournalYear('${y}')"
-                class="kraft-cover w-full rounded-2xl px-4 flex items-center justify-between text-left transition-transform hover:translate-x-1 active:scale-[0.98] relative overflow-hidden"
-                style="height: ${heightPx}px;">
-                <div class="absolute left-3 inset-y-0 w-2.5 border-r-2 border-dashed border-[#472b12]/60 bg-[#7a522a]/30"></div>
-                <div class="pl-5">
-                  <div class="text-xl font-bold">${escapeHtml(j.year)}</div>
-                  <div class="text-xs opacity-85">${j.pages.length} page${j.pages.length === 1 ? '' : 's'} • ${filledCount} entries</div>
-                </div>
-                <span class="px-2.5 py-1 rounded-full text-xs font-bold border-2 border-[#472b12] flex items-center gap-1" style="background: #fffdf7; color: #2b1707;">
-                  ${j.editable ? `${SKETCH_ICONS.pen}<span>Edit</span>` : `${SKETCH_ICONS.lock}<span>Read-Only</span>`}
-                </span>
-              </button>
-            `;
-          }).join('')}
-        </div>
+        <button onclick="openJournalYear('2026')"
+          class="kraft-cover w-full rounded-2xl px-4 flex items-center justify-between text-left transition-transform hover:translate-x-1 active:scale-[0.98] relative overflow-hidden"
+          style="height: ${heightPx}px;">
+          <div class="absolute left-3 inset-y-0 w-2.5 border-r-2 border-dashed border-[#472b12]/60 bg-[#7a522a]/30"></div>
+          <div class="pl-5">
+            <div class="text-xl font-bold">2026</div>
+            <div class="text-xs opacity-85">${j.pages.length} page${j.pages.length === 1 ? '' : 's'} • ${filledCount} entries</div>
+          </div>
+          <span class="px-2.5 py-1 rounded-full text-xs font-bold border-2 border-[#472b12] flex items-center gap-1" style="background: #fffdf7; color: #2b1707;">
+            ${SKETCH_ICONS.pen}<span>Open</span>
+          </span>
+        </button>
       </div>
     `;
     return;
   }
 
-  const j = state.journals[yr];
-  badge.textContent = j.editable ? `${yr} • Edit` : `${yr} • Read-Only`;
+  const j = state.journals['2026'];
+  badge.textContent = '2026 • Edit';
   const pageIdx = Math.min(j.pageIdx || 0, j.pages.length - 1);
   const page = j.pages[pageIdx];
   const isBlack = j.blackCanvas !== false;
@@ -1058,37 +844,35 @@ function renderJournal() {
   body.innerHTML = `
     <div class="anim-pop flex flex-col h-full space-y-2.5">
       <div class="flex items-center justify-between gap-1.5 flex-wrap">
-        <button onclick="openJournalYear(null)" class="sketch-btn px-2.5 py-1 text-xs font-bold" style="background: var(--card);">‹ Years</button>
+        <button onclick="openJournalYear(null)" class="sketch-btn px-2.5 py-1 text-xs font-bold" style="background: var(--card);">‹ Cover</button>
 
         <div class="flex items-center gap-1.5 text-xs font-bold">
           <button onclick="stepJournalPage(-1)" ${pageIdx === 0 ? 'disabled' : ''} class="px-2 py-0.5 rounded border-2 disabled:opacity-35" style="border-color: var(--ink); background: var(--card);">‹</button>
           <span>Page ${pageIdx + 1}/${j.pages.length}</span>
           <button onclick="stepJournalPage(1)" ${pageIdx >= j.pages.length - 1 ? 'disabled' : ''} class="px-2 py-0.5 rounded border-2 disabled:opacity-35" style="border-color: var(--ink); background: var(--card);">›</button>
-          ${j.editable ? `<button onclick="addJournalPage()" class="sketch-btn px-2 py-0.5 text-[11px]" style="background: var(--card);">+ Page</button>` : ''}
+          <button onclick="addJournalPage()" class="sketch-btn px-2 py-0.5 text-[11px]" style="background: var(--card);">+ Page</button>
         </div>
 
-        ${j.editable ? `
-          <button onclick="openAddJournalElementModal()" class="sketch-btn px-2.5 py-1 text-xs font-bold" style="background: var(--burst-yellow); color: #163769;">
-            + Add Element
-          </button>
-        ` : `<span class="text-xs font-bold opacity-70">Read-Only</span>`}
+        <button onclick="openAddJournalElementModal()" class="sketch-btn px-2.5 py-1 text-xs font-bold" style="background: var(--burst-yellow); color: #163769;">
+          + Add Element
+        </button>
       </div>
 
       <div class="flex-1 rounded-2xl border-2 p-3 overflow-y-auto scroll-thin flex flex-col gap-3"
         style="background: ${isBlack ? '#0b0d12' : '#fffdf7'}; color: ${isBlack ? '#f4f6fc' : '#163769'}; border-color: var(--ink);">
         <div class="flex items-center justify-between text-[11px] opacity-70 border-b border-dashed pb-1" style="border-color: currentColor;">
-          <span>${yr} Pocket Page ${pageIdx + 1}</span>
+          <span>2026 Page ${pageIdx + 1}</span>
           <button onclick="toggleJournalPageSurface()" class="underline">${isBlack ? 'Black Page' : 'Paper Page'}</button>
         </div>
 
         <textarea
-          ${j.editable ? `oninput="onJournalTextInput(this.value)"` : 'readonly'}
-          rows="4"
-          placeholder="Tap here to write..."
+          oninput="onJournalTextInput(this.value)"
+          rows="5"
+          placeholder="Start writing..."
           class="w-full bg-transparent text-sm leading-relaxed outline-none resize-none">${escapeHtml(page.text)}</textarea>
 
         <div class="space-y-3">
-          ${page.elements.map((el, idx) => renderJournalElementCard(el, idx, j.editable, isBlack)).join('')}
+          ${page.elements.map((el, idx) => renderJournalElementCard(el, idx, true, isBlack)).join('')}
         </div>
       </div>
     </div>
@@ -1106,7 +890,7 @@ function renderJournalElementCard(el, idx, editable, isBlack) {
     content = `
       <div class="grid grid-cols-5 gap-1 pt-1">
         ${el.days.map((done, dIdx) => `
-          <button ${editable ? `onclick="toggleJournalHabit(${idx}, ${dIdx})"` : 'disabled'}
+          <button onclick="toggleJournalHabit(${idx}, ${dIdx})"
             class="h-7 rounded-lg border text-xs font-bold transition ${done ? 'bg-[#69a83c] text-white' : 'opacity-75'}"
             style="border-color: currentColor;">
             ${done ? 'OK' : `D${dIdx + 1}`}
@@ -1119,7 +903,7 @@ function renderJournalElementCard(el, idx, editable, isBlack) {
     content = `
       <div class="flex items-end gap-1.5 h-20 pt-2 overflow-x-auto pb-1">
         ${el.values.map((val, vIdx) => `
-          <button ${editable ? `onclick="bumpJournalChartVal(${idx}, ${vIdx})"` : 'disabled'}
+          <button onclick="bumpJournalChartVal(${idx}, ${vIdx})"
             class="min-w-[24px] flex-1 flex flex-col items-center gap-0.5 h-full justify-end">
             <div class="w-full rounded-t bg-[#f7cf3b] border border-current transition-all" style="height: ${Math.max(12, Math.round((val / maxV) * 100))}%;"></div>
             <span class="text-[10px] opacity-80">${vIdx + 1}</span>
@@ -1132,23 +916,19 @@ function renderJournalElementCard(el, idx, editable, isBlack) {
       <div class="space-y-1.5 pt-1">
         ${el.items.map((item, tIdx) => `
           <div class="flex items-center justify-between gap-2 text-xs py-0.5">
-            <label class="flex items-center gap-2 flex-1 min-w-0 ${editable ? 'cursor-pointer' : ''}">
-              <input type="checkbox" ${item.done ? 'checked' : ''} ${editable ? `onchange="toggleJournalTodo(${idx}, ${tIdx})"` : 'disabled'}>
+            <label class="flex items-center gap-2 flex-1 min-w-0 cursor-pointer">
+              <input type="checkbox" ${item.done ? 'checked' : ''} onchange="toggleJournalTodo(${idx}, ${tIdx})">
               <span class="truncate ${item.done ? 'line-through opacity-55' : ''}">${escapeHtml(item.text)}</span>
             </label>
-            ${editable ? `
-              <button onclick="deleteJournalTodo(${idx}, ${tIdx})" title="Delete task" class="px-1.5 py-0.5 rounded border text-[10px] font-bold shrink-0" style="border-color: currentColor;">
-                Del
-              </button>
-            ` : ''}
+            <button onclick="deleteJournalTodo(${idx}, ${tIdx})" title="Delete task" class="px-1.5 py-0.5 rounded border text-[10px] font-bold shrink-0" style="border-color: currentColor;">
+              Del
+            </button>
           </div>
         `).join('')}
-        ${editable ? `
-          <div class="flex gap-1.5 pt-1">
-            <input id="jTodoNew-${idx}" type="text" placeholder="Add a task..." class="flex-1 text-xs px-2 py-1 rounded-lg border bg-transparent outline-none" style="border-color: currentColor;">
-            <button onclick="addJournalTodo(${idx})" class="px-2.5 py-1 rounded-lg text-xs font-bold bg-[#f7cf3b] text-[#163769]">+ Task</button>
-          </div>
-        ` : ''}
+        <div class="flex gap-1.5 pt-1">
+          <input id="jTodoNew-${idx}" type="text" placeholder="Add a task..." class="flex-1 text-xs px-2 py-1 rounded-lg border bg-transparent outline-none" style="border-color: currentColor;">
+          <button onclick="addJournalTodo(${idx})" class="px-2.5 py-1 rounded-lg text-xs font-bold bg-[#f7cf3b] text-[#163769]">+ Task</button>
+        </div>
       </div>
     `;
   } else if (el.type === 'voice') {
@@ -1162,17 +942,18 @@ function renderJournalElementCard(el, idx, editable, isBlack) {
 
   return `
     <div
-      ${editable ? `draggable="true" ondragstart="onJournalElDragStart(${idx})" ondragover="event.preventDefault()" ondrop="onJournalElDrop(${idx})"` : ''}
+      draggable="true"
+      ondragstart="onJournalElDragStart(${idx})"
+      ondragover="event.preventDefault()"
+      ondrop="onJournalElDrop(${idx})"
       style="width: ${el.widthPct || 100}%; ${boxStyle}"
       class="rounded-xl border-2 p-2.5 transition-all">
       <div class="flex items-center justify-between gap-1 mb-1">
-        <span class="text-xs font-bold truncate">${editable ? ':: ' : ''}${escapeHtml(el.title)}</span>
-        ${editable ? `
-          <div class="flex items-center gap-1 shrink-0">
-            <button onclick="cycleJournalElWidth(${idx})" class="px-1.5 py-0.5 rounded border text-[10px] font-bold" style="border-color: currentColor;">${el.widthPct || 100}%</button>
-            <button onclick="removeJournalEl(${idx})" class="px-1.5 py-0.5 rounded border text-[10px] font-bold" style="border-color: currentColor;">X</button>
-          </div>
-        ` : ''}
+        <span class="text-xs font-bold truncate">:: ${escapeHtml(el.title)}</span>
+        <div class="flex items-center gap-1 shrink-0">
+          <button onclick="cycleJournalElWidth(${idx})" class="px-1.5 py-0.5 rounded border text-[10px] font-bold" style="border-color: currentColor;">${el.widthPct || 100}%</button>
+          <button onclick="removeJournalEl(${idx})" class="px-1.5 py-0.5 rounded border text-[10px] font-bold" style="border-color: currentColor;">X</button>
+        </div>
       </div>
       ${content}
     </div>
@@ -1185,7 +966,7 @@ function openJournalYear(yr) {
 }
 
 function stepJournalPage(delta) {
-  const j = state.journals[state.openJournalYear];
+  const j = state.journals['2026'];
   if (!j) return;
   j.pageIdx = Math.max(0, Math.min(j.pages.length - 1, (j.pageIdx || 0) + delta));
   saveAppState();
@@ -1193,8 +974,8 @@ function stepJournalPage(delta) {
 }
 
 function addJournalPage() {
-  const j = state.journals[state.openJournalYear];
-  if (!j || !j.editable) return;
+  const j = state.journals['2026'];
+  if (!j) return;
   j.pages.push({ id: 'jp-' + Date.now(), text: '', elements: [] });
   j.pageIdx = j.pages.length - 1;
   saveAppState();
@@ -1203,7 +984,7 @@ function addJournalPage() {
 }
 
 function toggleJournalPageSurface() {
-  const j = state.journals[state.openJournalYear];
+  const j = state.journals['2026'];
   if (!j) return;
   j.blackCanvas = !(j.blackCanvas !== false);
   saveAppState();
@@ -1211,8 +992,8 @@ function toggleJournalPageSurface() {
 }
 
 function onJournalTextInput(val) {
-  const j = state.journals[state.openJournalYear];
-  if (!j || !j.editable) return;
+  const j = state.journals['2026'];
+  if (!j) return;
   j.pages[j.pageIdx].text = val;
   saveAppState();
 }
@@ -1226,7 +1007,7 @@ function openAddJournalElementModal() {
       </div>
       <div>
         <label class="block text-xs font-bold mb-1">Title</label>
-        <input id="jElTitleInput" type="text" placeholder="e.g. Reading Tracker" class="w-full text-xs px-3 py-2 rounded-xl border-2 outline-none" style="background: var(--card-alt); border-color: var(--ink);">
+        <input id="jElTitleInput" type="text" placeholder="Element title..." class="w-full text-xs px-3 py-2 rounded-xl border-2 outline-none" style="background: var(--card-alt); border-color: var(--ink);">
       </div>
       <div>
         <label class="block text-xs font-bold mb-1">Number of Days / Bars (for Habit Tracker or Chart)</label>
@@ -1243,8 +1024,8 @@ function openAddJournalElementModal() {
 }
 
 function createJournalElement(type) {
-  const j = state.journals[state.openJournalYear];
-  if (!j || !j.editable) return;
+  const j = state.journals['2026'];
+  if (!j) return;
   const page = j.pages[j.pageIdx];
   const title = (document.getElementById('jElTitleInput')?.value || '').trim() || (
     type === 'habit' ? 'Habit Tracker' : type === 'chart' ? 'Progress Chart' : type === 'todo' ? 'To-Do List' : 'Voice Note'
@@ -1254,9 +1035,9 @@ function createJournalElement(type) {
   if (type === 'habit') {
     page.elements.push({ id: 'el-' + Date.now(), type, title, daysCount, widthPct: 100, days: Array(daysCount).fill(false) });
   } else if (type === 'chart') {
-    page.elements.push({ id: 'el-' + Date.now(), type, title, daysCount, widthPct: 100, values: Array(daysCount).fill(3) });
+    page.elements.push({ id: 'el-' + Date.now(), type, title, daysCount, widthPct: 100, values: Array(daysCount).fill(0) });
   } else if (type === 'todo') {
-    page.elements.push({ id: 'el-' + Date.now(), type, title, widthPct: 100, items: [{ id: 'td-' + Date.now(), text: 'New task', done: false }] });
+    page.elements.push({ id: 'el-' + Date.now(), type, title, widthPct: 100, items: [] });
   } else {
     page.elements.push({ id: 'el-' + Date.now(), type, title, widthPct: 100, duration: '0:08', freq: 360 });
   }
@@ -1271,8 +1052,8 @@ function onJournalElDragStart(idx) {
 }
 
 function onJournalElDrop(targetIdx) {
-  const j = state.journals[state.openJournalYear];
-  if (!j || !j.editable || draggedJournalElIdx === null || draggedJournalElIdx === targetIdx) return;
+  const j = state.journals['2026'];
+  if (!j || draggedJournalElIdx === null || draggedJournalElIdx === targetIdx) return;
   const els = j.pages[j.pageIdx].elements;
   const [moved] = els.splice(draggedJournalElIdx, 1);
   els.splice(targetIdx, 0, moved);
@@ -1282,7 +1063,7 @@ function onJournalElDrop(targetIdx) {
 }
 
 function cycleJournalElWidth(idx) {
-  const j = state.journals[state.openJournalYear];
+  const j = state.journals['2026'];
   const el = j?.pages[j.pageIdx]?.elements[idx];
   if (!el) return;
   const widths = [100, 80, 65];
@@ -1292,15 +1073,15 @@ function cycleJournalElWidth(idx) {
 }
 
 function removeJournalEl(idx) {
-  const j = state.journals[state.openJournalYear];
-  if (!j || !j.editable) return;
+  const j = state.journals['2026'];
+  if (!j) return;
   j.pages[j.pageIdx].elements.splice(idx, 1);
   saveAppState();
   renderJournal();
 }
 
 function toggleJournalHabit(elIdx, dayIdx) {
-  const j = state.journals[state.openJournalYear];
+  const j = state.journals['2026'];
   const el = j?.pages[j.pageIdx]?.elements[elIdx];
   if (!el) return;
   el.days[dayIdx] = !el.days[dayIdx];
@@ -1309,7 +1090,7 @@ function toggleJournalHabit(elIdx, dayIdx) {
 }
 
 function bumpJournalChartVal(elIdx, valIdx) {
-  const j = state.journals[state.openJournalYear];
+  const j = state.journals['2026'];
   const el = j?.pages[j.pageIdx]?.elements[elIdx];
   if (!el) return;
   el.values[valIdx] = (el.values[valIdx] % 10) + 1;
@@ -1318,7 +1099,7 @@ function bumpJournalChartVal(elIdx, valIdx) {
 }
 
 function toggleJournalTodo(elIdx, itemIdx) {
-  const j = state.journals[state.openJournalYear];
+  const j = state.journals['2026'];
   const it = j?.pages[j.pageIdx]?.elements[elIdx]?.items?.[itemIdx];
   if (!it) return;
   it.done = !it.done;
@@ -1330,7 +1111,7 @@ function addJournalTodo(elIdx) {
   const inp = document.getElementById(`jTodoNew-${elIdx}`);
   const txt = (inp?.value || '').trim();
   if (!txt) return;
-  const j = state.journals[state.openJournalYear];
+  const j = state.journals['2026'];
   const el = j?.pages[j.pageIdx]?.elements[elIdx];
   if (!el) return;
   el.items.push({ id: 'td-' + Date.now(), text: txt, done: false });
@@ -1339,7 +1120,7 @@ function addJournalTodo(elIdx) {
 }
 
 function deleteJournalTodo(elIdx, itemIdx) {
-  const j = state.journals[state.openJournalYear];
+  const j = state.journals['2026'];
   const el = j?.pages[j.pageIdx]?.elements[elIdx];
   if (!el) return;
   el.items.splice(itemIdx, 1);
@@ -1347,6 +1128,9 @@ function deleteJournalTodo(elIdx, itemIdx) {
   renderJournal();
 }
 
+/* ============================================================================
+   APP 2: BOOKSHELF (EMPTY AT START)
+   ============================================================================ */
 let draggedBookId = null;
 
 function renderBooks() {
@@ -1421,6 +1205,7 @@ function renderBooks() {
             <div class="flex items-end justify-between gap-2 min-h-[148px]">
               ${SKETCH_ICONS.plant}
               <div class="flex items-end gap-2 flex-1 justify-center flex-wrap">
+                ${shelfBooks.length === 0 ? `<span class="text-xs opacity-60 self-center">Empty shelf</span>` : ''}
                 ${shelfBooks.map((bk) => `
                   <div class="flex flex-col items-center gap-1">
                     <button
@@ -1588,7 +1373,7 @@ async function submitGetBook() {
   const coverFile = document.getElementById('newBookCover').files[0];
 
   let pdfDataUrl = '';
-  let totalPages = 2;
+  let totalPages = 1;
   if (pdfFile) {
     pdfDataUrl = await readFileAsDataUrl(pdfFile);
     if (window.pdfjsLib && pdfDataUrl) {
@@ -1614,8 +1399,7 @@ async function submitGetBook() {
     currentPage: 1,
     totalPages,
     samplePages: [
-      `Page 1 — ${title}\n\nUploaded to your PocketOS bookshelf.`,
-      `Page 2 — ${title}\n\nCalm reading space.`
+      `Page 1 — ${title}`
     ]
   });
 
@@ -1627,6 +1411,9 @@ async function submitGetBook() {
   else showToast(`Added "${title}"`);
 }
 
+/* ============================================================================
+   APP 3: DISCMAN '94 MUSIC PLAYER (EMPTY AT START)
+   ============================================================================ */
 let cdTickInterval = null;
 let audioCtx = null;
 let cdAudioElement = new Audio();
@@ -1634,7 +1421,7 @@ let draggedCdId = null;
 
 function renderMusic() {
   const body = document.getElementById('musicBody');
-  const cd = state.cds.find((c) => c.id === state.activeCdId) || state.cds[0];
+  const cd = state.cds.find((c) => c.id === state.activeCdId) || state.cds[0] || null;
   const track = cd?.tracks?.[state.activeTrackIdx] || null;
   const dur = track ? (track.durationSec || 20) : 20;
   const elapsed = Math.min(dur, state.trackElapsedSec || 0);
@@ -1654,16 +1441,17 @@ function renderMusic() {
               style="background: var(--card-alt); border-color: var(--ink);">
               ${cd?.coverDataUrl
                 ? `<img src="${cd.coverDataUrl}" alt="CD Cover" class="w-full h-full object-cover">`
-                : `<span class="text-[10px] font-bold px-2 text-center truncate">${escapeHtml(cd?.name || 'CD')}</span>`
+                : `<span class="text-[10px] font-bold px-2 text-center truncate">${escapeHtml(cd?.name || 'No CD')}</span>`
               }
               <div class="w-7 h-7 rounded-full border-2 absolute z-10" style="background: var(--card); border-color: var(--ink);"></div>
             </div>
           </div>
-          <div class="text-xs font-bold mt-1.5 truncate max-w-full">${escapeHtml(cd?.name || 'No CD')}</div>
+          <div class="text-xs font-bold mt-1.5 truncate max-w-full">${escapeHtml(cd?.name || 'No CDs yet')}</div>
         </div>
 
         <div class="col-span-5 space-y-1.5 max-h-44 overflow-y-auto scroll-thin pr-0.5">
           <div class="text-[11px] font-bold opacity-75">CDs</div>
+          ${state.cds.length === 0 ? `<div class="text-[11px] opacity-60">No CDs</div>` : ''}
           ${state.cds.map((item) => `
             <div
               draggable="true"
@@ -1718,6 +1506,7 @@ function renderMusic() {
         </div>
 
         <div class="space-y-1 pt-2 border-t-2 border-dashed max-h-36 overflow-y-auto scroll-thin" style="border-color: var(--ink-faint);">
+          ${(cd?.tracks || []).length === 0 ? `<div class="text-xs opacity-60">No tracks on this CD.</div>` : ''}
           ${(cd?.tracks || []).map((tr, idx) => `
             <div class="flex items-center justify-between gap-2 px-2 py-1 rounded-lg text-xs ${idx === state.activeTrackIdx ? 'font-bold border' : 'opacity-80'}"
               style="${idx === state.activeTrackIdx ? 'border-color: var(--ink); background: var(--card-alt);' : ''}">
@@ -1914,10 +1703,7 @@ function confirmDeleteCd(cdId) {
   if (!cd) return;
   doubleConfirmDelete(cd.name, () => {
     state.cds = state.cds.filter((c) => c.id !== cdId);
-    if (!state.cds.length) {
-      state.cds.push({ id: 'cd-default', name: 'Empty CD', coverDataUrl: '', tracks: [] });
-    }
-    state.activeCdId = state.cds[0].id;
+    state.activeCdId = state.cds[0]?.id || null;
     state.activeTrackIdx = 0;
     saveAppState();
     renderMusic();
@@ -2007,6 +1793,9 @@ async function submitGetTrack() {
   showToast(`Added "${trackName}"`);
 }
 
+/* ============================================================================
+   APP 4: PEOPLE & MESSAGES (SYNCED WITH SUPABASE TABLES)
+   ============================================================================ */
 function renderGreyUserAvatar(sizeClass = 'w-11 h-11') {
   return `
     <div class="${sizeClass} rounded-full border-2 flex items-center justify-center shrink-0" style="background: #cbd5e1; border-color: var(--ink);">
@@ -2029,6 +1818,73 @@ function renderVoiceWaveformSvg(animated = false) {
       }).join('')}
     </svg>
   `;
+}
+
+async function syncPeopleFromSupabase() {
+  if (!pocketosSupabase || !state.signedInUser?.username) return;
+  const me = state.signedInUser.username;
+
+  try {
+    const { data: connRows } = await pocketosSupabase
+      .from('pocketos_connections')
+      .select('*')
+      .or(`requester_username.eq.${me},target_username.eq.${me}`);
+
+    if (Array.isArray(connRows)) {
+      const accepted = [];
+      const incoming = [];
+      const sent = [];
+
+      connRows.forEach((row) => {
+        const reqU = (row.requester_username || '').toLowerCase();
+        const tgtU = (row.target_username || '').toLowerCase();
+        const status = (row.status || '').toLowerCase();
+        if (status === 'accepted' || status === 'connected') {
+          const other = reqU === me ? tgtU : reqU;
+          if (other && !accepted.includes(other)) accepted.push(other);
+        } else if (tgtU === me && reqU) {
+          if (!incoming.includes(reqU)) incoming.push(reqU);
+        } else if (reqU === me && tgtU) {
+          if (!sent.includes(tgtU)) sent.push(tgtU);
+        }
+      });
+
+      state.connections = accepted;
+      state.incomingRequests = incoming;
+      state.sentRequests = sent;
+    }
+
+    const { data: msgRows } = await pocketosSupabase
+      .from('pocketos_messages')
+      .select('*')
+      .or(`sender_username.eq.${me},receiver_username.eq.${me}`)
+      .order('created_at', { ascending: true });
+
+    if (Array.isArray(msgRows)) {
+      const grouped = {};
+      msgRows.forEach((m) => {
+        const s = (m.sender_username || '').toLowerCase();
+        const r = (m.receiver_username || '').toLowerCase();
+        const peer = s === me ? r : s;
+        if (!peer) return;
+        if (!grouped[peer]) grouped[peer] = [];
+        grouped[peer].push({
+          id: m.id || ('msg-' + Math.random()),
+          sender: s,
+          type: m.msg_type || 'text',
+          text: m.body || '',
+          url: m.media_url || '',
+          dur: m.duration || '',
+          time: m.created_at
+            ? new Date(m.created_at).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
+            : nowLabel()
+        });
+      });
+      state.chats = grouped;
+    }
+
+    saveAppState();
+  } catch (e) {}
 }
 
 function renderPeople() {
@@ -2076,6 +1932,7 @@ function renderPeople() {
         </div>
 
         <div id="peerMsgList" class="flex-1 overflow-y-auto scroll-thin space-y-2 pr-1">
+          ${msgs.length === 0 ? `<div class="text-xs opacity-60 text-center py-4">No messages yet. Say hi!</div>` : ''}
           ${msgs.map((m) => {
             const mine = m.sender === state.signedInUser.username;
             return `
@@ -2148,7 +2005,7 @@ function renderPeople() {
       <div class="sketch-frame p-3 space-y-2" style="background: var(--card);">
         <div class="text-xs font-bold">Exact Username Search</div>
         <div class="flex gap-1.5">
-          <input id="exactSearchField" type="text" autocomplete="off" placeholder="Exact username (e.g. noor.reads)" class="flex-1 text-xs px-3 py-1.5 rounded-xl border-2 outline-none" style="background: var(--card-alt); border-color: var(--ink);">
+          <input id="exactSearchField" type="text" autocomplete="off" placeholder="Exact username..." class="flex-1 text-xs px-3 py-1.5 rounded-xl border-2 outline-none" style="background: var(--card-alt); border-color: var(--ink);">
           <button onclick="runExactUsernameSearch()" class="sketch-btn px-3 py-1.5 text-xs font-bold" style="background: var(--ink); color: var(--card);">Search</button>
         </div>
         <div id="exactSearchOut"></div>
@@ -2174,6 +2031,7 @@ function renderPeople() {
 
       <div class="sketch-frame p-3 space-y-2" style="background: var(--card);">
         <div class="text-xs font-bold">Connected</div>
+        ${state.connections.length === 0 ? `<div class="text-xs opacity-70">No connections yet. Search an exact username above to connect.</div>` : ''}
         ${state.connections.map((u) => `
           <button onclick="openPeerChat('${u}')" class="w-full flex items-center justify-between p-2 rounded-xl border-2 text-left" style="background: var(--card-alt); border-color: var(--ink);">
             <div class="flex items-center gap-2">
@@ -2188,22 +2046,38 @@ function renderPeople() {
   `;
 }
 
-function loginExistingAccount() {
+async function loginExistingAccount() {
   const u = (document.getElementById('authUsername').value || '').trim().toLowerCase();
   const p = document.getElementById('authPassword').value || '';
   const fb = document.getElementById('authFeedback');
-  const found = accountsDb.find((a) => a.username === u && a.password === p);
-  if (!found) {
+  if (!u || !p) {
+    if (fb) fb.textContent = 'Please enter both username and password.';
+    return;
+  }
+  if (!pocketosSupabase) {
+    if (fb) fb.textContent = 'Supabase client not loaded.';
+    return;
+  }
+
+  const { data, error } = await pocketosSupabase
+    .from('pocketos_users')
+    .select('username, password')
+    .eq('username', u)
+    .maybeSingle();
+
+  if (error || !data || data.password !== p) {
     if (fb) fb.textContent = 'Invalid username or password.';
     showToast('Invalid username or password');
     return;
   }
-  state.signedInUser = { username: found.username };
+
+  state.signedInUser = { username: data.username.toLowerCase() };
   saveAppState();
+  await syncPeopleFromSupabase();
   renderPeople();
 }
 
-function registerNewAccount() {
+async function registerNewAccount() {
   const u = (document.getElementById('authUsername').value || '').trim().toLowerCase().replace(/\s+/g, '.');
   const p = document.getElementById('authPassword').value || '';
   const fb = document.getElementById('authFeedback');
@@ -2211,15 +2085,35 @@ function registerNewAccount() {
     if (fb) fb.textContent = 'Please enter both a username and a password.';
     return;
   }
-  if (accountsDb.some((a) => a.username.toLowerCase() === u)) {
+  if (!pocketosSupabase) {
+    if (fb) fb.textContent = 'Supabase client not loaded.';
+    return;
+  }
+
+  const { data: existing } = await pocketosSupabase
+    .from('pocketos_users')
+    .select('username')
+    .eq('username', u)
+    .maybeSingle();
+
+  if (existing) {
     if (fb) fb.textContent = `The username "@${u}" is already used. Please choose another unique username.`;
     showToast(`Username "@${u}" is already used`);
     return;
   }
-  accountsDb.push({ username: u, password: p });
-  saveAccountsDb();
+
+  const { error } = await pocketosSupabase
+    .from('pocketos_users')
+    .insert({ username: u, password: p });
+
+  if (error) {
+    if (fb) fb.textContent = error.message || 'Could not create account.';
+    return;
+  }
+
   state.signedInUser = { username: u };
   saveAppState();
+  await syncPeopleFromSupabase();
   renderPeople();
   showToast(`Account @${u} created`);
 }
@@ -2227,56 +2121,91 @@ function registerNewAccount() {
 function logoutAccount() {
   state.signedInUser = null;
   state.activeChatPeer = null;
+  state.connections = [];
+  state.incomingRequests = [];
+  state.sentRequests = [];
+  state.chats = {};
   saveAppState();
   renderPeople();
 }
 
-function runExactUsernameSearch() {
+async function runExactUsernameSearch() {
   const q = (document.getElementById('exactSearchField').value || '').trim().toLowerCase();
   const out = document.getElementById('exactSearchOut');
   if (!q) {
     out.innerHTML = '';
     return;
   }
-  const found = accountsDb.find((a) => a.username.toLowerCase() === q && a.username !== state.signedInUser.username);
-  if (!found) {
+  if (!pocketosSupabase) {
+    out.innerHTML = `<div class="mt-2 text-xs opacity-75">Supabase client not loaded.</div>`;
+    return;
+  }
+
+  const { data: found } = await pocketosSupabase
+    .from('pocketos_users')
+    .select('username')
+    .eq('username', q)
+    .maybeSingle();
+
+  if (!found || found.username.toLowerCase() === state.signedInUser.username) {
     out.innerHTML = `<div class="mt-2 text-xs opacity-75">No user found with exact username "${escapeHtml(q)}".</div>`;
     return;
   }
-  const isConn = state.connections.includes(found.username);
-  const isSent = state.sentRequests.includes(found.username);
+
+  const targetU = found.username.toLowerCase();
+  const isConn = state.connections.includes(targetU);
+  const isSent = state.sentRequests.includes(targetU);
   out.innerHTML = `
     <div class="mt-2 p-2 rounded-xl border-2 flex items-center justify-between" style="background: var(--card-alt); border-color: var(--ink);">
       <div class="flex items-center gap-2">
         ${renderGreyUserAvatar('w-9 h-9')}
-        <span class="text-xs font-bold">@${escapeHtml(found.username)}</span>
+        <span class="text-xs font-bold">@${escapeHtml(targetU)}</span>
       </div>
       ${isConn
-        ? `<button onclick="openPeerChat('${found.username}')" class="sketch-btn px-2.5 py-1 text-xs font-bold" style="background: var(--ink); color: var(--card);">Message</button>`
+        ? `<button onclick="openPeerChat('${targetU}')" class="sketch-btn px-2.5 py-1 text-xs font-bold" style="background: var(--ink); color: var(--card);">Message</button>`
         : isSent
           ? `<span class="text-xs opacity-70 font-bold">Sent</span>`
-          : `<button onclick="sendConnectReq('${found.username}')" class="sketch-btn px-2.5 py-1 text-xs font-bold" style="background: var(--burst-yellow); color: #163769;">Connect</button>`
+          : `<button onclick="sendConnectReq('${targetU}')" class="sketch-btn px-2.5 py-1 text-xs font-bold" style="background: var(--burst-yellow); color: #163769;">Connect</button>`
       }
     </div>
   `;
 }
 
-function sendConnectReq(u) {
-  if (!state.sentRequests.includes(u)) state.sentRequests.push(u);
-  saveAppState();
-  runExactUsernameSearch();
+async function sendConnectReq(u) {
+  if (!pocketosSupabase || !state.signedInUser?.username) return;
+  await pocketosSupabase.from('pocketos_connections').insert({
+    requester_username: state.signedInUser.username,
+    target_username: u,
+    status: 'pending'
+  });
+  await syncPeopleFromSupabase();
+  await runExactUsernameSearch();
   showToast(`Request sent to @${u}`);
 }
 
-function handleReq(u, accept) {
-  state.incomingRequests = state.incomingRequests.filter((x) => x !== u);
-  if (accept && !state.connections.includes(u)) state.connections.push(u);
-  saveAppState();
+async function handleReq(u, accept) {
+  if (!pocketosSupabase || !state.signedInUser?.username) return;
+  const me = state.signedInUser.username;
+  if (accept) {
+    await pocketosSupabase
+      .from('pocketos_connections')
+      .update({ status: 'accepted' })
+      .eq('requester_username', u)
+      .eq('target_username', me);
+  } else {
+    await pocketosSupabase
+      .from('pocketos_connections')
+      .delete()
+      .eq('requester_username', u)
+      .eq('target_username', me);
+  }
+  await syncPeopleFromSupabase();
   renderPeople();
 }
 
-function openPeerChat(u) {
+async function openPeerChat(u) {
   state.activeChatPeer = u;
+  await syncPeopleFromSupabase();
   renderPeople();
 }
 
@@ -2285,14 +2214,37 @@ function closePeerChat() {
   renderPeople();
 }
 
-function sendPeerText() {
+async function persistPeerMessage(msgObj) {
+  const peer = state.activeChatPeer;
+  if (!peer || !state.signedInUser?.username) return;
+  if (!state.chats[peer]) state.chats[peer] = [];
+  state.chats[peer].push(msgObj);
+  saveAppState();
+
+  if (pocketosSupabase) {
+    await pocketosSupabase.from('pocketos_messages').insert({
+      sender_username: state.signedInUser.username,
+      receiver_username: peer,
+      msg_type: msgObj.type || 'text',
+      body: msgObj.text || '',
+      media_url: msgObj.url || '',
+      duration: msgObj.dur || ''
+    });
+  }
+}
+
+async function sendPeerText() {
   const inp = document.getElementById('peerMsgInput');
   const txt = (inp?.value || '').trim();
   const peer = state.activeChatPeer;
   if (!txt || !peer) return;
-  if (!state.chats[peer]) state.chats[peer] = [];
-  state.chats[peer].push({ id: 'm-' + Date.now(), sender: state.signedInUser.username, type: 'text', text: txt, time: nowLabel() });
-  saveAppState();
+  await persistPeerMessage({
+    id: 'm-' + Date.now(),
+    sender: state.signedInUser.username,
+    type: 'text',
+    text: txt,
+    time: nowLabel()
+  });
   renderPeople();
 }
 
@@ -2316,7 +2268,7 @@ function startLongPressVoice(e) {
   }, 300);
 }
 
-function endLongPressVoice() {
+async function endLongPressVoice() {
   if (!longPressActive) return;
   longPressActive = false;
   clearInterval(voiceRecTicker);
@@ -2326,8 +2278,7 @@ function endLongPressVoice() {
   const secs = Math.max(1, Math.round((Date.now() - longPressStartTs) / 1000));
   const peer = state.activeChatPeer;
   if (!peer) return;
-  if (!state.chats[peer]) state.chats[peer] = [];
-  state.chats[peer].push({
+  await persistPeerMessage({
     id: 'vm-' + Date.now(),
     sender: state.signedInUser.username,
     type: 'voice',
@@ -2335,7 +2286,6 @@ function endLongPressVoice() {
     time: nowLabel()
   });
   playBeep(370);
-  saveAppState();
   renderPeople();
 }
 
@@ -2409,7 +2359,7 @@ async function flipChatCamera() {
   await initChatCamStream();
 }
 
-function snapUnmirroredChatPhoto() {
+async function snapUnmirroredChatPhoto() {
   const peer = state.activeChatPeer;
   if (!peer) return;
   const videoEl = document.getElementById('chatLiveVideo');
@@ -2423,15 +2373,10 @@ function snapUnmirroredChatPhoto() {
   } else {
     ctx.fillStyle = '#f7cf3b';
     ctx.fillRect(0, 0, c.width, c.height);
-    ctx.fillStyle = '#163769';
-    ctx.font = 'bold 16px sans-serif';
-    ctx.fillText('Instant Photo', 24, 120);
   }
 
   const url = c.toDataURL('image/jpeg', 0.86);
-  if (!state.chats[peer]) state.chats[peer] = [];
-  state.chats[peer].push({ id: 'cp-' + Date.now(), sender: state.signedInUser.username, type: 'photo', url, time: nowLabel() });
-  saveAppState();
+  await persistPeerMessage({ id: 'cp-' + Date.now(), sender: state.signedInUser.username, type: 'photo', url, time: nowLabel() });
   closeModal();
   renderPeople();
   showToast('Instant photo sent');
@@ -2458,12 +2403,10 @@ function toggleChatVideoRecord() {
       chatCamRec.ondataavailable = (ev) => {
         if (ev.data && ev.data.size > 0) chatCamChunks.push(ev.data);
       };
-      chatCamRec.onstop = () => {
+      chatCamRec.onstop = async () => {
         const blob = new Blob(chatCamChunks, { type: 'video/webm' });
         const url = URL.createObjectURL(blob);
-        if (!state.chats[peer]) state.chats[peer] = [];
-        state.chats[peer].push({ id: 'cv-' + Date.now(), sender: state.signedInUser.username, type: 'video', url, time: nowLabel() });
-        saveAppState();
+        await persistPeerMessage({ id: 'cv-' + Date.now(), sender: state.signedInUser.username, type: 'video', url, time: nowLabel() });
         closeModal();
         renderPeople();
         showToast('Instant video sent');
@@ -2483,22 +2426,23 @@ async function sendFromCameraRoll(event) {
   const file = event.target.files?.[0];
   const peer = state.activeChatPeer;
   if (!file || !peer) return;
-  if (!state.chats[peer]) state.chats[peer] = [];
 
   if (file.type.startsWith('video/')) {
     const url = URL.createObjectURL(file);
-    state.chats[peer].push({ id: 'rv-' + Date.now(), sender: state.signedInUser.username, type: 'video', url, time: nowLabel() });
+    await persistPeerMessage({ id: 'rv-' + Date.now(), sender: state.signedInUser.username, type: 'video', url, time: nowLabel() });
     showToast('Video sent from camera roll');
   } else {
     const url = await readFileAsDataUrl(file);
-    state.chats[peer].push({ id: 'rp-' + Date.now(), sender: state.signedInUser.username, type: 'photo', url, time: nowLabel() });
+    await persistPeerMessage({ id: 'rp-' + Date.now(), sender: state.signedInUser.username, type: 'photo', url, time: nowLabel() });
     showToast('Photo sent from camera roll');
   }
 
-  saveAppState();
   renderPeople();
 }
 
+/* ============================================================================
+   APP 5: LUNAR RESEARCH STATION
+   ============================================================================ */
 function renderResearch() {
   const body = document.getElementById('researchBody');
   const folder = state.researchFolders.find((f) => f.id === state.activeResearchFolderId) || state.researchFolders[0];
@@ -2553,7 +2497,7 @@ function renderResearch() {
         </svg>
         <div class="text-xs">
           <div class="font-bold">Stranded Moon Research Station</div>
-          <div class="opacity-75">Direct answers only. No extra details or follow-up prompts.</div>
+          <div class="opacity-75">Direct answers only.</div>
         </div>
       </div>
 
@@ -2704,94 +2648,31 @@ async function fetchStrictStationAnswer(question) {
   return "Station relay offline.";
 }
 
-let mapLongPressTimer = null;
-
+/* ============================================================================
+   APP 6: MAPS (MAP + SEARCH BAR ONLY)
+   ============================================================================ */
 function renderMaps() {
   const body = document.getElementById('mapsBody');
-  const q = state.mapSearchQuery
-    ? encodeURIComponent(state.mapSearchQuery)
-    : `${state.mapCenterLat},${state.mapCenterLng}`;
-
-  const gmapsSrc = `https://maps.google.com/maps?q=${q}&t=m&z=${state.mapZoom}&output=embed`;
+  const q = state.mapSearchQuery ? encodeURIComponent(state.mapSearchQuery) : 'World';
+  const gmapsSrc = `https://maps.google.com/maps?q=${q}&t=m&output=embed`;
 
   body.innerHTML = `
-    <div class="anim-pop space-y-3">
+    <div class="anim-pop flex flex-col h-full space-y-3">
       <div class="flex gap-1.5">
-        <input id="mapSearchField" type="text" value="${escapeHtml(state.mapSearchQuery)}" placeholder="Search place on Google Maps..." class="flex-1 text-xs px-3 py-1.5 rounded-xl border-2 outline-none" style="background: var(--card); border-color: var(--ink);">
-        <button onclick="searchMapPlace()" class="sketch-btn px-3 py-1.5 text-xs font-bold" style="background: var(--ink); color: var(--card);">Go</button>
+        <input id="mapSearchField" type="text" value="${escapeHtml(state.mapSearchQuery)}" placeholder="Search place..." class="flex-1 text-xs px-3 py-2 rounded-xl border-2 outline-none" style="background: var(--card); border-color: var(--ink);">
+        <button onclick="searchMapPlace()" class="sketch-btn px-3.5 py-2 text-xs font-bold" style="background: var(--ink); color: var(--card);">Search</button>
       </div>
 
-      <div class="sketch-frame overflow-hidden relative" style="background: var(--card);">
-        <div class="relative w-full h-64">
-          <iframe
-            title="Google Maps Standard Mode"
-            src="${gmapsSrc}"
-            class="w-full h-full border-0"
-            loading="lazy"
-            referrerpolicy="no-referrer-when-downgrade"></iframe>
-
-          <div class="pointer-events-none absolute top-2.5 left-2.5 px-2.5 py-1 rounded-full border-2 flex items-center gap-1.5 text-[11px] font-bold" style="background: var(--card); border-color: var(--ink);">
-            <span class="w-2.5 h-2.5 rounded-full bg-blue-600 inline-block ring-2 ring-blue-300"></span>
-            <span>Current Location</span>
-          </div>
-
-          <div class="absolute bottom-3 right-2.5 flex flex-col gap-1">
-            <button onclick="adjustMapZoom(1)" title="Zoom in" class="sketch-btn w-8 h-8 font-bold text-base flex items-center justify-center" style="background: var(--card);">+</button>
-            <button onclick="adjustMapZoom(-1)" title="Zoom out" class="sketch-btn w-8 h-8 font-bold text-base flex items-center justify-center" style="background: var(--card);">-</button>
-          </div>
-        </div>
-
-        <div
-          onmousedown="startMapLongPress(event)"
-          onmouseup="cancelMapLongPress()"
-          onmouseleave="cancelMapLongPress()"
-          ontouchstart="startMapLongPress(event)"
-          ontouchend="cancelMapLongPress()"
-          class="p-2.5 border-t-2 text-center text-xs font-bold cursor-pointer select-none ink-hatch"
-          style="border-color: var(--ink); background: var(--card-alt);">
-          Long-press here on map to save &amp; name a favorite place
-        </div>
-      </div>
-
-      <div class="sketch-frame p-3 space-y-2" style="background: var(--card);">
-        <div class="text-xs font-bold">Saved Places</div>
-        ${state.savedPlaces.length === 0 ? `<div class="text-xs opacity-70">No saved places yet.</div>` : ''}
-        ${state.savedPlaces.map((p) => `
-          <div class="flex items-center justify-between p-2 rounded-xl border text-xs" style="background: var(--card-alt); border-color: var(--ink);">
-            <button onclick="focusSavedPlace('${p.id}')" class="flex items-center gap-1.5 text-left font-bold flex-1 min-w-0">
-              ${SKETCH_ICONS.pin}
-              <span class="truncate">${escapeHtml(p.name)}</span>
-            </button>
-            <button onclick="deleteSavedPlace('${p.id}')" class="px-2 py-0.5 rounded border text-[10px] font-bold shrink-0" style="border-color: var(--ink);">Remove</button>
-          </div>
-        `).join('')}
+      <div class="sketch-frame overflow-hidden flex-1 min-h-[340px]" style="background: var(--card);">
+        <iframe
+          title="Google Maps"
+          src="${gmapsSrc}"
+          class="w-full h-full border-0"
+          loading="lazy"
+          referrerpolicy="no-referrer-when-downgrade"></iframe>
       </div>
     </div>
   `;
-}
-
-function locateUserNow() {
-  if (!navigator.geolocation) {
-    state.mapSearchQuery = '';
-    renderMaps();
-    showToast('Centered on blue location dot');
-    return;
-  }
-  navigator.geolocation.getCurrentPosition(
-    (pos) => {
-      state.mapCenterLat = Number(pos.coords.latitude.toFixed(5));
-      state.mapCenterLng = Number(pos.coords.longitude.toFixed(5));
-      state.mapSearchQuery = '';
-      saveAppState();
-      renderMaps();
-      showToast('Updated current location');
-    },
-    () => {
-      state.mapSearchQuery = '';
-      renderMaps();
-      showToast('Centered on current location');
-    }
-  );
 }
 
 function searchMapPlace() {
@@ -2801,64 +2682,9 @@ function searchMapPlace() {
   renderMaps();
 }
 
-function adjustMapZoom(delta) {
-  state.mapZoom = Math.max(3, Math.min(20, (state.mapZoom || 15) + delta));
-  saveAppState();
-  renderMaps();
-}
-
-function startMapLongPress(e) {
-  clearTimeout(mapLongPressTimer);
-  const clientX = e.touches ? e.touches[0].clientX : e.clientX;
-  const rect = e.currentTarget.getBoundingClientRect();
-  const offsetRatio = rect.width ? (clientX - rect.left) / rect.width - 0.5 : 0;
-
-  mapLongPressTimer = setTimeout(() => {
-    const lat = Number((state.mapCenterLat + (Math.random() - 0.5) * 0.008).toFixed(5));
-    const lng = Number((state.mapCenterLng + offsetRatio * 0.01).toFixed(5));
-    openModal(`
-      <div class="space-y-3">
-        <div class="flex items-center justify-between">
-          <h3 class="text-sm font-bold">Save Favorite Place</h3>
-          <button onclick="closeModal()" class="text-xs font-bold">X</button>
-        </div>
-        <p class="text-xs opacity-75">Pinned spot (${lat}, ${lng})</p>
-        <input id="newFavPlaceName" type="text" placeholder="Name this place..." class="w-full text-xs px-3 py-2 rounded-xl border-2 outline-none" style="background: var(--card-alt); border-color: var(--ink);">
-        <button onclick="confirmSaveFavoritePlace(${lat}, ${lng})" class="sketch-btn w-full py-2 text-xs font-bold" style="background: var(--burst-yellow); color: #163769;">Save Place</button>
-      </div>
-    `);
-  }, 550);
-}
-
-function cancelMapLongPress() {
-  clearTimeout(mapLongPressTimer);
-}
-
-function confirmSaveFavoritePlace(lat, lng) {
-  const name = (document.getElementById('newFavPlaceName').value || '').trim() || 'Favorite Spot';
-  state.savedPlaces.unshift({ id: 'pl-' + Date.now(), name, lat, lng });
-  saveAppState();
-  closeModal();
-  renderMaps();
-  showToast(`Saved "${name}"`);
-}
-
-function focusSavedPlace(id) {
-  const p = state.savedPlaces.find((x) => x.id === id);
-  if (!p) return;
-  state.mapCenterLat = p.lat;
-  state.mapCenterLng = p.lng;
-  state.mapSearchQuery = p.name;
-  saveAppState();
-  renderMaps();
-}
-
-function deleteSavedPlace(id) {
-  state.savedPlaces = state.savedPlaces.filter((p) => p.id !== id);
-  saveAppState();
-  renderMaps();
-}
-
+/* ============================================================================
+   APP 7 & 8: CAMERA & PHOTOS (EMPTY AT START)
+   ============================================================================ */
 let activeCamStream = null;
 let camDrawTimer = null;
 let camCaptureKind = 'photo';
@@ -2961,16 +2787,7 @@ async function startCamera() {
       g.addColorStop(1, '#3f6212');
       ctx.fillStyle = g;
       ctx.fillRect(0, 0, canvas.width, canvas.height);
-      ctx.fillStyle = 'rgba(247, 207, 59, 0.7)';
-      ctx.beginPath();
-      ctx.arc(480 * (1 / z) + sx * 0.2, 110, 42, 0, Math.PI * 2);
-      ctx.fill();
     }
-
-    ctx.fillStyle = 'rgba(255, 245, 224, 0.08)';
-    ctx.fillRect(0, 0, canvas.width, canvas.height);
-    ctx.fillStyle = 'rgba(24, 20, 16, 0.05)';
-    ctx.fillRect(0, 0, canvas.width, canvas.height);
   }, 45);
 }
 
@@ -3206,12 +3023,13 @@ function injectHeaderIcons() {
   document.getElementById('icoCamMini').innerHTML = SKETCH_ICONS.cam;
 }
 
-window.onload = function () {
+window.onload = async function () {
   injectHeaderIcons();
   renderSwatches();
   applyThemeAndWallpaper();
   renderHomeScreen();
   startClockAndBattery();
+  await syncPeopleFromSupabase();
 };
 </script>
 </body>
