@@ -1,12 +1,6 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <script>
-    const POCKETOS_SUPABASE_CONFIG = {
-      url: "https://bbncjgdrkcejkpugnplr.supabase.co",
-      anonKey: "sb_publishable_ssZNM0rXKoJe1ycSzUY5bw_cP9Ho2B6"
-    };
-  </script>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>PocketOS — Hand-Colored Sketchbook Mini-Phone</title>
@@ -432,6 +426,13 @@
   </div>
 
 <script>
+  const POCKETOS_SUPABASE_CONFIG = {
+    url: "https://bbncjgdrkcejkpugnplr.supabase.co",
+    anonKey: "sb_publishable_ssZNM0rXKoJe1ycSzUY5bw_cP9Ho2B6"
+  };
+</script>
+
+<script>
 /* ============================================================================
    PDF.JS WORKER CONFIG
    ============================================================================ */
@@ -526,7 +527,6 @@ const defaultState = {
   homeOrder: ['journal', 'books', 'music', 'people', 'research', 'maps', 'camera', 'photos'],
   activeApp: null,
 
-  // 1. Pocket Journal (Newer years on top, older below; thick kraft paper covers)
   journals: {
     '2026': {
       year: '2026',
@@ -598,7 +598,6 @@ const defaultState = {
   },
   openJournalYear: null,
 
-  // 2. Bookshelf
   books: [
     {
       id: 'bk-1',
@@ -636,7 +635,6 @@ const defaultState = {
   readerExpanded: false,
   readerZoom: 1,
 
-  // 3. Discman '94 Music Player
   cds: [
     {
       id: 'cd-1',
@@ -664,8 +662,7 @@ const defaultState = {
   shuffleOn: false,
   trackElapsedSec: 0,
 
-  // 4. People & Messages (Grey default avatars only; strict unique username enforcement)
-  signedInUser: null, // { username }
+  signedInUser: null,
   incomingRequests: ['mina.moon'],
   sentRequests: [],
   connections: ['tariq_95'],
@@ -682,7 +679,6 @@ const defaultState = {
     ]
   },
 
-  // 5. Lunar Research Station
   researchFolders: [
     {
       id: 'all-chats',
@@ -716,7 +712,6 @@ const defaultState = {
   activeResearchChatId: null,
   researchTyping: false,
 
-  // 6. Maps (Simplified: Google Maps standard view with zoom + current location blue dot + long-press to save & name favorite places)
   mapCenterLat: 31.9539,
   mapCenterLng: 35.9106,
   mapZoom: 15,
@@ -726,7 +721,6 @@ const defaultState = {
     { id: 'pl-2', name: 'Quiet Library', lat: 31.9495, lng: 35.9050 }
   ],
 
-  // 7 & 8. Camera & Photos
   camFacing: 'environment',
   camZoom: 1.0,
   albums: ['All Photos', '90s Sketches', 'Walks'],
@@ -809,7 +803,6 @@ function closeModal() {
   document.getElementById('pocketModal').classList.add('hidden');
 }
 
-/* Double Confirmation Helper (asks twice before deleting books, tracks, CDs, photos, albums) */
 function doubleConfirmDelete(itemLabel, onConfirmedDelete) {
   openModal(`
     <div class="space-y-3">
@@ -847,9 +840,6 @@ function doubleConfirmDelete(itemLabel, onConfirmedDelete) {
   };
 }
 
-/* ============================================================================
-   REAL CLOCK & REAL DEVICE BATTERY
-   ============================================================================ */
 function startClockAndBattery() {
   const updateTime = () => {
     const now = new Date();
@@ -877,9 +867,6 @@ function startClockAndBattery() {
   }
 }
 
-/* ============================================================================
-   THEME, SOLID RGB WALLPAPER & DRAG-AND-DROP HOME SCREEN
-   ============================================================================ */
 function applyThemeAndWallpaper() {
   const html = document.documentElement;
   if (state.theme === 'dark') html.classList.add('dark');
@@ -995,9 +982,6 @@ function onHomeDrop(e, targetAppId) {
   renderHomeScreen();
 }
 
-/* ============================================================================
-   APP NAVIGATION LIFECYCLE
-   ============================================================================ */
 function openApp(appId) {
   document.querySelectorAll('.app-screen').forEach((el) => el.classList.remove('open'));
   const target = document.getElementById(`app-${appId}`);
@@ -1026,9 +1010,6 @@ function closeApp() {
   state.activeApp = null;
 }
 
-/* ============================================================================
-   APP 1: POCKET JOURNAL
-   ============================================================================ */
 let draggedJournalElIdx = null;
 
 function renderJournal() {
@@ -1366,9 +1347,6 @@ function deleteJournalTodo(elIdx, itemIdx) {
   renderJournal();
 }
 
-/* ============================================================================
-   APP 2: BOOKSHELF
-   ============================================================================ */
 let draggedBookId = null;
 
 function renderBooks() {
@@ -1649,9 +1627,6 @@ async function submitGetBook() {
   else showToast(`Added "${title}"`);
 }
 
-/* ============================================================================
-   APP 3: DISCMAN '94 MUSIC PLAYER
-   ============================================================================ */
 let cdTickInterval = null;
 let audioCtx = null;
 let cdAudioElement = new Audio();
@@ -2032,15 +2007,6 @@ async function submitGetTrack() {
   showToast(`Added "${trackName}"`);
 }
 
-/* ============================================================================
-   APP 4: PEOPLE & MESSAGES
-   - Grey default user avatars ONLY (appearance customizer removed)
-   - Strict unique username validation (tells user if username is already used)
-   - Exact unique username search only (no suggestions)
-   - Hold mic icon -> shows live animated vertical-line soundwave recording bar
-   - Camera button in chat -> opens live device camera for un-mirrored instant photo & video capture
-   - Photo icon right next to camera icon -> sends photos & videos from camera roll
-   ============================================================================ */
 function renderGreyUserAvatar(sizeClass = 'w-11 h-11') {
   return `
     <div class="${sizeClass} rounded-full border-2 flex items-center justify-center shrink-0" style="background: #cbd5e1; border-color: var(--ink);">
@@ -2132,14 +2098,12 @@ function renderPeople() {
           }).join('')}
         </div>
 
-        <!-- Live Soundwave Recording Bar (shown while holding mic button) -->
         <div id="voiceRecordingBar" class="hidden mt-2 px-3 py-2 rounded-2xl border-2 flex items-center justify-between gap-2" style="background: var(--burst-yellow); color: #163769; border-color: var(--ink);">
           <span class="text-xs font-bold">Recording...</span>
           ${renderVoiceWaveformSvg(true)}
           <span id="voiceRecSecLabel" class="text-xs font-bold">0:01</span>
         </div>
 
-        <!-- Chat Input Bar: Mic (hold) + Camera (live) + Photo (camera roll) + Text + Send -->
         <div class="pt-2.5 mt-2 border-t-2 border-dashed flex items-center gap-1.5" style="border-color: var(--ink-faint);">
           <button
             onmousedown="startLongPressVoice(event)"
@@ -2332,7 +2296,6 @@ function sendPeerText() {
   renderPeople();
 }
 
-/* Long-press Mic with Live Animated Soundwave Bar */
 let longPressStartTs = 0;
 let longPressActive = false;
 let voiceRecTicker = null;
@@ -2384,7 +2347,6 @@ function cancelLongPressVoice() {
   if (bar) bar.classList.add('hidden');
 }
 
-/* Live Camera Access in Chat (Un-mirrored Selfie Photo & Instant Video) */
 let chatCamStream = null;
 let chatCamFacing = 'user';
 let chatCamRec = null;
@@ -2456,7 +2418,6 @@ function snapUnmirroredChatPhoto() {
   c.height = videoEl && videoEl.videoHeight ? videoEl.videoHeight : 240;
   const ctx = c.getContext('2d');
 
-  // Un-mirrored orientation (not horizontally flipped, looks like a screenshot)
   if (chatCamStream && videoEl && videoEl.readyState >= 2) {
     ctx.drawImage(videoEl, 0, 0, c.width, c.height);
   } else {
@@ -2518,7 +2479,6 @@ function toggleChatVideoRecord() {
   }
 }
 
-/* Send Photos & Videos from Camera Roll */
 async function sendFromCameraRoll(event) {
   const file = event.target.files?.[0];
   const peer = state.activeChatPeer;
@@ -2539,9 +2499,6 @@ async function sendFromCameraRoll(event) {
   renderPeople();
 }
 
-/* ============================================================================
-   APP 5: LUNAR RESEARCH STATION
-   ============================================================================ */
 function renderResearch() {
   const body = document.getElementById('researchBody');
   const folder = state.researchFolders.find((f) => f.id === state.activeResearchFolderId) || state.researchFolders[0];
@@ -2747,12 +2704,6 @@ async function fetchStrictStationAnswer(question) {
   return "Station relay offline.";
 }
 
-/* ============================================================================
-   APP 6: MAPS (SIMPLIFIED GOOGLE MAPS + ZOOM + BLUE DOT + LONG-PRESS SAVE)
-   - No start point, no end point, no route planning
-   - Shows Google Maps standard mode with zoom controls, current location blue dot,
-     and long-press on the map to save & name favorite places
-   ============================================================================ */
 let mapLongPressTimer = null;
 
 function renderMaps() {
@@ -2765,13 +2716,11 @@ function renderMaps() {
 
   body.innerHTML = `
     <div class="anim-pop space-y-3">
-      <!-- Search Bar + Zoom In/Out Controls -->
       <div class="flex gap-1.5">
         <input id="mapSearchField" type="text" value="${escapeHtml(state.mapSearchQuery)}" placeholder="Search place on Google Maps..." class="flex-1 text-xs px-3 py-1.5 rounded-xl border-2 outline-none" style="background: var(--card); border-color: var(--ink);">
         <button onclick="searchMapPlace()" class="sketch-btn px-3 py-1.5 text-xs font-bold" style="background: var(--ink); color: var(--card);">Go</button>
       </div>
 
-      <!-- Google Maps Standard View with Zoom Controls & Blue Current Location Dot -->
       <div class="sketch-frame overflow-hidden relative" style="background: var(--card);">
         <div class="relative w-full h-64">
           <iframe
@@ -2781,20 +2730,17 @@ function renderMaps() {
             loading="lazy"
             referrerpolicy="no-referrer-when-downgrade"></iframe>
 
-          <!-- Blue Current Location Dot Badge -->
           <div class="pointer-events-none absolute top-2.5 left-2.5 px-2.5 py-1 rounded-full border-2 flex items-center gap-1.5 text-[11px] font-bold" style="background: var(--card); border-color: var(--ink);">
             <span class="w-2.5 h-2.5 rounded-full bg-blue-600 inline-block ring-2 ring-blue-300"></span>
             <span>Current Location</span>
           </div>
 
-          <!-- Zoom In / Out Buttons -->
           <div class="absolute bottom-3 right-2.5 flex flex-col gap-1">
             <button onclick="adjustMapZoom(1)" title="Zoom in" class="sketch-btn w-8 h-8 font-bold text-base flex items-center justify-center" style="background: var(--card);">+</button>
             <button onclick="adjustMapZoom(-1)" title="Zoom out" class="sketch-btn w-8 h-8 font-bold text-base flex items-center justify-center" style="background: var(--card);">-</button>
           </div>
         </div>
 
-        <!-- Long-Press Zone on Map to Save & Name Favorite Place -->
         <div
           onmousedown="startMapLongPress(event)"
           onmouseup="cancelMapLongPress()"
@@ -2807,7 +2753,6 @@ function renderMaps() {
         </div>
       </div>
 
-      <!-- Saved Places List -->
       <div class="sketch-frame p-3 space-y-2" style="background: var(--card);">
         <div class="text-xs font-bold">Saved Places</div>
         ${state.savedPlaces.length === 0 ? `<div class="text-xs opacity-70">No saved places yet.</div>` : ''}
@@ -2914,9 +2859,6 @@ function deleteSavedPlace(id) {
   renderMaps();
 }
 
-/* ============================================================================
-   APP 7 & 8: CAMERA (UN-PIXELATED 1990s FILTER, FRONT/BACK, ZOOM) & PHOTOS
-   ============================================================================ */
 let activeCamStream = null;
 let camDrawTimer = null;
 let camCaptureKind = 'photo';
@@ -3116,9 +3058,6 @@ function pressCamShutter() {
   }
 }
 
-/* ============================================================================
-   APP 8: PHOTOS (ALBUMS, VIDEO PLAYBACK & DOUBLE DELETE PHOTO / ALBUM)
-   ============================================================================ */
 function renderPhotos() {
   const body = document.getElementById('photosBody');
   const filtered = state.activeAlbum === 'All Photos'
@@ -3237,9 +3176,6 @@ function viewPhotoFullscreen(id) {
   `);
 }
 
-/* ============================================================================
-   HELPERS & INITIALIZATION
-   ============================================================================ */
 function readFileAsDataUrl(file) {
   return new Promise((resolve) => {
     const reader = new FileReader();
