@@ -1,0 +1,3280 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  const POCKETOS_SUPABASE_CONFIG = {
+  url: "https://bbncjgdrkcejkpugnplr.supabase.co",
+  anonKey: "sb_publishable_ssZNM0rXKoJe1ycSzUY5bw_cP9Ho2B6"
+};
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>PocketOS — Hand-Colored Sketchbook Mini-Phone</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Architects+Daughter&family=Patrick+Hand&display=swap" rel="stylesheet">
+  <style>
+    /* =========================================================================
+       POCKETOS DESIGN TOKENS — HAND-COLORED SKETCHBOOK & BALLPOINT INK
+       ========================================================================= */
+    :root {
+      --wallpaper-rgb: 247, 241, 226;
+      --ink: #163769;
+      --ink-soft: rgba(22, 55, 105, 0.72);
+      --ink-faint: rgba(22, 55, 105, 0.16);
+      --surface: rgba(253, 249, 239, 0.96);
+      --card: #fffdf7;
+      --card-alt: #f4ecda;
+      --burst-yellow: #f7cf3b;
+      --burst-green: #69a83c;
+      --coral-warm: #e66a3c;
+      --hatch: rgba(22, 55, 105, 0.11);
+      --icon-bg: #fffdf7;
+    }
+
+    html.dark {
+      --ink: #dce8ff;
+      --ink-soft: rgba(220, 232, 255, 0.75);
+      --ink-faint: rgba(220, 232, 255, 0.18);
+      --surface: rgba(19, 24, 34, 0.96);
+      --card: #1b2230;
+      --card-alt: #141a25;
+      --burst-yellow: #d6a825;
+      --burst-green: #4c822b;
+      --coral-warm: #c9572e;
+      --hatch: rgba(220, 232, 255, 0.12);
+      --icon-bg: #1e2636;
+    }
+
+    * {
+      box-sizing: border-box;
+      font-family: 'Patrick Hand', cursive, sans-serif;
+    }
+
+    h1, h2, h3, .sketch-heading {
+      font-family: 'Architects Daughter', cursive, sans-serif;
+      letter-spacing: 0.02em;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      min-height: 100dvh;
+      background-color: #e6decb;
+      background-image:
+        radial-gradient(rgba(22, 55, 105, 0.08) 1px, transparent 0),
+        radial-gradient(rgba(230, 106, 60, 0.06) 1px, transparent 0);
+      background-size: 26px 26px;
+      background-position: 0 0, 13px 13px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow-x: hidden;
+      transition: background-color 0.3s ease;
+    }
+
+    html.dark, html.dark body {
+      background-color: #0d1118;
+      background-image: radial-gradient(rgba(220, 232, 255, 0.06) 1px, transparent 0);
+    }
+
+    /* Hand-inked organic borders & marker/gouache card style */
+    .sketch-frame {
+      border: 2.2px solid var(--ink);
+      border-radius: 16px 20px 15px 19px / 18px 15px 20px 16px;
+      box-shadow: 3px 3px 0px var(--ink);
+      transition: transform 0.22s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.2s ease, background-color 0.3s ease;
+    }
+
+    .sketch-btn {
+      border: 2px solid var(--ink);
+      border-radius: 12px 15px 13px 14px / 14px 12px 15px 13px;
+      box-shadow: 2px 2px 0px var(--ink);
+      transition: transform 0.16s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.16s ease, background-color 0.2s ease;
+    }
+
+    .sketch-btn:hover {
+      transform: translate(-1px, -1px);
+      box-shadow: 3px 3px 0px var(--ink);
+    }
+
+    .sketch-btn:active {
+      transform: translate(2px, 2px);
+      box-shadow: 0px 0px 0px var(--ink);
+    }
+
+    .ink-hatch {
+      background-image: repeating-linear-gradient(
+        -45deg,
+        transparent,
+        transparent 4px,
+        var(--hatch) 4px,
+        var(--hatch) 5.5px
+      );
+    }
+
+    /* Mobile-First PocketOS Chassis */
+    .pocket-phone {
+      width: 100vw;
+      height: 100dvh;
+      position: relative;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      background-color: rgb(var(--wallpaper-rgb));
+      color: var(--ink);
+      transition: background-color 0.3s ease, color 0.3s ease;
+    }
+
+    @media (min-width: 640px) {
+      body {
+        padding: 14px;
+      }
+      .pocket-phone {
+        width: 404px;
+        height: 828px;
+        max-height: calc(100dvh - 28px);
+        border-radius: 44px 48px 45px 47px / 46px 44px 48px 45px;
+        border: 4px solid var(--ink);
+        box-shadow: 8px 10px 0px var(--ink);
+      }
+    }
+
+    /* Drag-and-drop 2D icon tiles */
+    .app-tile-btn {
+      transition: transform 0.24s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+    .app-tile-btn:hover .app-icon-box {
+      transform: translateY(-3px) rotate(-1.5deg) scale(1.04);
+      box-shadow: 4px 5px 0px var(--ink);
+    }
+    .app-tile-btn:active .app-icon-box {
+      transform: translate(2px, 2px) scale(0.96);
+      box-shadow: 0px 0px 0px var(--ink);
+    }
+    .app-icon-box {
+      background-color: var(--icon-bg);
+      border: 2.2px solid var(--ink);
+      border-radius: 17px 21px 16px 20px / 19px 16px 21px 17px;
+      box-shadow: 3px 3px 0px var(--ink);
+      transition: transform 0.22s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.2s ease, background-color 0.3s ease;
+    }
+    .drag-over-tile .app-icon-box {
+      transform: scale(1.08) rotate(2deg);
+      background-color: var(--card-alt);
+    }
+
+    /* App Screen Transitions */
+    .app-screen {
+      position: absolute;
+      inset: 0;
+      z-index: 30;
+      background-color: var(--surface);
+      color: var(--ink);
+      display: flex;
+      flex-direction: column;
+      opacity: 0;
+      pointer-events: none;
+      transform: scale(0.9) translateY(22px);
+      transition:
+        opacity 0.28s cubic-bezier(0.22, 1, 0.36, 1),
+        transform 0.36s cubic-bezier(0.34, 1.32, 0.64, 1);
+    }
+    .app-screen.open {
+      opacity: 1;
+      pointer-events: auto;
+      transform: scale(1) translateY(0);
+    }
+    .app-screen.expanded-reader {
+      z-index: 45;
+      inset: 0;
+    }
+
+    /* Thick Kraft Paper Journal Cover */
+    .kraft-cover {
+      background-color: #bc9266;
+      background-image:
+        repeating-linear-gradient(90deg, rgba(78, 46, 18, 0.06) 0px, rgba(78, 46, 18, 0.06) 2px, transparent 2px, transparent 7px),
+        radial-gradient(rgba(64, 36, 12, 0.14) 1px, transparent 0);
+      background-size: 100% 100%, 10px 10px;
+      border: 2.5px solid #472b12;
+      box-shadow: 4px 4px 0px #472b12, inset 0 2px 0 rgba(255, 240, 215, 0.35);
+      color: #2b1707;
+    }
+
+    /* 1990s Filter: exposure -1.6, contrast +1.2, shadows +8.4, saturation -1.0, clarity +2.5, fade +3.2 */
+    .filter-1990s {
+      filter: brightness(0.94) contrast(1.08) saturate(0.94) sepia(0.14);
+    }
+
+    @keyframes spinDisc {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(360deg); }
+    }
+    .cd-spin {
+      animation: spinDisc 4.5s linear infinite;
+    }
+    .cd-paused {
+      animation: spinDisc 4.5s linear infinite;
+      animation-play-state: paused;
+    }
+
+    @keyframes wavePulse {
+      0%, 100% { transform: scaleY(0.35); }
+      50% { transform: scaleY(1); }
+    }
+    .wave-bar {
+      transform-origin: center;
+      animation: wavePulse 0.65s ease-in-out infinite;
+    }
+
+    @keyframes popIn {
+      from { opacity: 0; transform: translateY(10px) scale(0.98); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+    .anim-pop {
+      animation: popIn 0.28s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    .scroll-thin::-webkit-scrollbar {
+      width: 5px;
+      height: 5px;
+    }
+    .scroll-thin::-webkit-scrollbar-thumb {
+      background: var(--ink-soft);
+      border-radius: 999px;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- PocketOS Phone Chassis -->
+  <div id="pocketPhone" class="pocket-phone">
+
+    <!-- Top Status + Theme + RGB Wallpaper Bar -->
+    <header class="relative z-20 px-3.5 pt-2 pb-2 border-b-2 border-dashed space-y-2" style="border-color: var(--ink-faint); background: var(--surface);">
+      <!-- Row 1: Real Device Clock + Real Battery % -->
+      <div class="flex items-center justify-between text-xs font-bold">
+        <div class="flex items-center gap-1.5">
+          <span id="icoSignal"></span>
+          <span>PocketOS</span>
+        </div>
+
+        <div id="realClock" class="text-sm font-bold tracking-wide">--:--</div>
+
+        <div class="flex items-center gap-1.5">
+          <span id="icoBattery"></span>
+          <span id="realBatteryPct">--%</span>
+        </div>
+      </div>
+
+      <!-- Row 2: Light/Dark Mode Toggle + Preset Solid Colors + Custom RGB Bar with Live Preview Square -->
+      <div class="flex items-center justify-between gap-2">
+        <div class="flex items-center gap-1 shrink-0">
+          <button onclick="setThemeMode('light')" id="btnThemeLight" title="Light Mode" class="sketch-btn px-2 py-1 text-[11px] font-bold flex items-center gap-1" style="background: var(--card);">
+            <span id="icoSun"></span>
+            <span>Light</span>
+          </button>
+          <button onclick="setThemeMode('dark')" id="btnThemeDark" title="Dark Mode" class="sketch-btn px-2 py-1 text-[11px] font-bold flex items-center gap-1" style="background: var(--card);">
+            <span id="icoMoon"></span>
+            <span>Dark</span>
+          </button>
+        </div>
+
+        <!-- Preset Solid Swatches -->
+        <div id="swatchRow" class="flex items-center gap-1 overflow-x-auto py-0.5"></div>
+
+        <!-- Custom RGB Bar + Live Preview Square -->
+        <div class="flex items-center gap-1 shrink-0">
+          <div class="flex items-center gap-0.5 px-1.5 py-0.5 rounded-xl border-2 text-[10px] font-bold" style="background: var(--card); border-color: var(--ink);">
+            <input id="rgbR" type="number" min="0" max="255" value="247" oninput="onRgbChange()" aria-label="Red" class="w-7 bg-transparent text-center outline-none">
+            <span>,</span>
+            <input id="rgbG" type="number" min="0" max="255" value="241" oninput="onRgbChange()" aria-label="Green" class="w-7 bg-transparent text-center outline-none">
+            <span>,</span>
+            <input id="rgbB" type="number" min="0" max="255" value="226" oninput="onRgbChange()" aria-label="Blue" class="w-7 bg-transparent text-center outline-none">
+          </div>
+          <div id="rgbPreviewSq" title="Live RGB Color Preview" class="w-6 h-6 rounded-lg border-2 shrink-0" style="background-color: rgb(247, 241, 226); border-color: var(--ink); box-shadow: 1.5px 1.5px 0px var(--ink);"></div>
+        </div>
+      </div>
+    </header>
+
+    <!-- HOME SCREEN: ONLY THE 8 DRAG-AND-DROP APP ICONS -->
+    <main id="homeScreen" class="flex-1 flex flex-col justify-center px-4 py-4 overflow-y-auto scroll-thin">
+      <div id="homeIconGrid" class="grid grid-cols-4 gap-x-3 gap-y-5"></div>
+    </main>
+
+    <!-- ===================================================================== -->
+    <!-- APP 1: POCKET JOURNAL                                                 -->
+    <!-- ===================================================================== -->
+    <section id="app-journal" class="app-screen">
+      <div class="flex items-center justify-between px-3.5 py-2.5 border-b-2" style="border-color: var(--ink); background: var(--card);">
+        <button onclick="closeApp()" class="sketch-btn px-2.5 py-1 text-xs font-bold flex items-center gap-1" style="background: var(--card-alt);">
+          <span id="icoBackJournal"></span><span>Home</span>
+        </button>
+        <h1 class="text-sm font-bold">Pocket Journal</h1>
+        <span id="journalModeBadge" class="text-[11px] font-bold px-2 py-0.5 rounded-full border" style="border-color: var(--ink); background: var(--card-alt);">2026</span>
+      </div>
+      <div id="journalBody" class="flex-1 overflow-y-auto scroll-thin p-3.5"></div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- APP 2: BOOKSHELF                                                      -->
+    <!-- ===================================================================== -->
+    <section id="app-books" class="app-screen">
+      <div id="booksTopBar" class="flex items-center justify-between px-3.5 py-2.5 border-b-2" style="border-color: var(--ink); background: var(--card);">
+        <button onclick="closeApp()" class="sketch-btn px-2.5 py-1 text-xs font-bold flex items-center gap-1" style="background: var(--card-alt);">
+          <span id="icoBackBooks"></span><span>Home</span>
+        </button>
+        <h1 class="text-sm font-bold">Bookshelf</h1>
+        <span id="booksShelfCounter" class="text-[11px] font-bold opacity-75">1 Shelf</span>
+      </div>
+      <div id="booksBody" class="flex-1 overflow-y-auto scroll-thin p-3.5 flex flex-col justify-between"></div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- APP 3: DISCMAN '94 MUSIC PLAYER                                       -->
+    <!-- ===================================================================== -->
+    <section id="app-music" class="app-screen">
+      <div class="flex items-center justify-between px-3.5 py-2.5 border-b-2" style="border-color: var(--ink); background: var(--card);">
+        <button onclick="closeApp()" class="sketch-btn px-2.5 py-1 text-xs font-bold flex items-center gap-1" style="background: var(--card-alt);">
+          <span id="icoBackMusic"></span><span>Home</span>
+        </button>
+        <h1 class="text-sm font-bold">Discman '94</h1>
+        <span class="text-[11px] font-bold opacity-75">Max 30/CD</span>
+      </div>
+      <div id="musicBody" class="flex-1 overflow-y-auto scroll-thin p-3.5 flex flex-col justify-between"></div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- APP 4: PEOPLE & MESSAGES                                              -->
+    <!-- ===================================================================== -->
+    <section id="app-people" class="app-screen">
+      <div class="flex items-center justify-between px-3.5 py-2.5 border-b-2" style="border-color: var(--ink); background: var(--card);">
+        <button onclick="closeApp()" class="sketch-btn px-2.5 py-1 text-xs font-bold flex items-center gap-1" style="background: var(--card-alt);">
+          <span id="icoBackPeople"></span><span>Home</span>
+        </button>
+        <h1 class="text-sm font-bold">People</h1>
+        <button onclick="logoutAccount()" id="btnLogoutPeople" class="sketch-btn px-2 py-0.5 text-[11px] font-bold hidden" style="background: var(--card-alt);">Sign Out</button>
+      </div>
+      <div id="peopleBody" class="flex-1 overflow-y-auto scroll-thin p-3.5"></div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- APP 5: LUNAR RESEARCH STATION                                         -->
+    <!-- ===================================================================== -->
+    <section id="app-research" class="app-screen">
+      <div class="flex items-center justify-between px-3.5 py-2.5 border-b-2" style="border-color: var(--ink); background: var(--card);">
+        <button onclick="closeApp()" class="sketch-btn px-2.5 py-1 text-xs font-bold flex items-center gap-1" style="background: var(--card-alt);">
+          <span id="icoBackResearch"></span><span>Home</span>
+        </button>
+        <h1 class="text-sm font-bold">Moon Station</h1>
+        <span class="text-[11px] font-bold opacity-75">RESEARCH</span>
+      </div>
+      <div id="researchBody" class="flex-1 overflow-y-auto scroll-thin p-3.5"></div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- APP 6: MAPS (GOOGLE MAPS + BLUE DOT + SEARCH + LONG-PRESS SAVE)       -->
+    <!-- ===================================================================== -->
+    <section id="app-maps" class="app-screen">
+      <div class="flex items-center justify-between px-3.5 py-2.5 border-b-2" style="border-color: var(--ink); background: var(--card);">
+        <button onclick="closeApp()" class="sketch-btn px-2.5 py-1 text-xs font-bold flex items-center gap-1" style="background: var(--card-alt);">
+          <span id="icoBackMaps"></span><span>Home</span>
+        </button>
+        <h1 class="text-sm font-bold">Maps</h1>
+        <button onclick="locateUserNow()" class="sketch-btn px-2 py-0.5 text-[11px] font-bold" style="background: var(--card-alt);">Locate</button>
+      </div>
+      <div id="mapsBody" class="flex-1 overflow-y-auto scroll-thin p-3.5"></div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- APP 7: CAMERA (1990s FILTER, UN-PIXELATED, FRONT/BACK, ZOOM)          -->
+    <!-- ===================================================================== -->
+    <section id="app-camera" class="app-screen">
+      <div class="flex items-center justify-between px-3.5 py-2.5 border-b-2" style="border-color: var(--ink); background: var(--card);">
+        <button onclick="closeApp()" class="sketch-btn px-2.5 py-1 text-xs font-bold flex items-center gap-1" style="background: var(--card-alt);">
+          <span id="icoBackCamera"></span><span>Home</span>
+        </button>
+        <h1 class="text-sm font-bold">Camera '90s</h1>
+        <button onclick="openApp('photos')" class="sketch-btn px-2.5 py-1 text-xs font-bold flex items-center gap-1" style="background: var(--card-alt);">
+          <span id="icoGalleryMini"></span><span>Photos</span>
+        </button>
+      </div>
+      <div id="cameraBody" class="flex-1 overflow-y-auto scroll-thin p-3.5 flex flex-col justify-between"></div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- APP 8: PHOTOS (ALBUMS, VIDEO PLAYBACK & DOUBLE DELETE CONFIRMATION)   -->
+    <!-- ===================================================================== -->
+    <section id="app-photos" class="app-screen">
+      <div class="flex items-center justify-between px-3.5 py-2.5 border-b-2" style="border-color: var(--ink); background: var(--card);">
+        <button onclick="closeApp()" class="sketch-btn px-2.5 py-1 text-xs font-bold flex items-center gap-1" style="background: var(--card-alt);">
+          <span id="icoBackPhotos"></span><span>Home</span>
+        </button>
+        <h1 class="text-sm font-bold">Photos</h1>
+        <button onclick="openApp('camera')" class="sketch-btn px-2.5 py-1 text-xs font-bold flex items-center gap-1" style="background: var(--card-alt);">
+          <span id="icoCamMini"></span><span>Cam</span>
+        </button>
+      </div>
+      <div id="photosBody" class="flex-1 overflow-y-auto scroll-thin p-3.5"></div>
+    </section>
+
+    <!-- Toast Notification Banner -->
+    <div id="pocketToast" class="pointer-events-none fixed bottom-6 left-1/2 -translate-x-1/2 z-50 px-4 py-1.5 rounded-full text-xs font-bold border-2 opacity-0 transition-all duration-300" style="background: var(--card); border-color: var(--ink); color: var(--ink); box-shadow: 2px 2px 0px var(--ink);"></div>
+
+  </div>
+
+  <!-- Modal Container (Chat Live Camera, Double-Delete Prompts, Element & Upload Modals) -->
+  <div id="pocketModal" class="hidden fixed inset-0 z-50 bg-black/60 flex items-center justify-center p-4">
+    <div id="pocketModalBox" class="sketch-frame w-full max-w-sm p-4 max-h-[88dvh] overflow-y-auto scroll-thin anim-pop" style="background: var(--card); color: var(--ink);"></div>
+  </div>
+
+<script>
+/* ============================================================================
+   PDF.JS WORKER CONFIG
+   ============================================================================ */
+if (window.pdfjsLib) {
+  pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+}
+
+/* ============================================================================
+   HAND-COLORED 2D SKETCHBOOK MINI-ILLUSTRATIONS (ZERO EMOJIS ANYWHERE)
+   ============================================================================ */
+const SKETCH_ICONS = {
+  back: `<svg viewBox="0 0 18 18" class="w-3.5 h-3.5 stroke-current fill-none" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 4 L5.5 9 L11 14"/></svg>`,
+  signal: `<svg viewBox="0 0 18 14" class="w-4 h-3 stroke-current fill-none" stroke-width="2" stroke-linecap="round"><line x1="2.5" y1="12" x2="2.5" y2="9"/><line x1="7" y1="12" x2="7" y2="6.5"/><line x1="11.5" y1="12" x2="11.5" y2="4"/><line x1="15.5" y1="12" x2="15.5" y2="1.5"/></svg>`,
+  battery: `<svg viewBox="0 0 22 12" class="w-5 h-3 stroke-current fill-none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="1.5" y="2" width="16.5" height="8" rx="1.8" fill="#69a83c" fill-opacity="0.35"/><line x1="19.8" y1="4.2" x2="19.8" y2="7.8" stroke-width="2.2"/></svg>`,
+  sun: `<svg viewBox="0 0 18 18" class="w-3.5 h-3.5 stroke-current fill-none" stroke-width="1.9" stroke-linecap="round"><circle cx="9" cy="9" r="3.5" fill="#f7cf3b"/><path d="M9 1.5 V3.2 M9 14.8 V16.5 M1.5 9 H3.2 M14.8 9 H16.5 M3.7 3.7 L4.9 4.9 M13.1 13.1 L14.3 14.3 M14.3 3.7 L13.1 4.9 M4.9 13.1 L3.7 14.3"/></svg>`,
+  moon: `<svg viewBox="0 0 18 18" class="w-3.5 h-3.5 stroke-current fill-none" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M13.5 11.8 A5.5 5.5 0 0 1 6.2 4.5 A5.5 5.5 0 1 0 13.5 11.8 Z" fill="#f7cf3b" fill-opacity="0.65"/></svg>`,
+  play: `<svg viewBox="0 0 20 20" class="w-4 h-4 fill-current"><polygon points="5,3.5 16.5,10 5,16.5"/></svg>`,
+  pause: `<svg viewBox="0 0 20 20" class="w-4 h-4 fill-current"><rect x="4.5" y="4" width="3.8" height="12" rx="1"/><rect x="11.7" y="4" width="3.8" height="12" rx="1"/></svg>`,
+  prev: `<svg viewBox="0 0 20 20" class="w-4 h-4 fill-current"><rect x="3.5" y="4.5" width="2.4" height="11" rx="0.8"/><polygon points="16.5,4.5 7.5,10 16.5,15.5"/></svg>`,
+  next: `<svg viewBox="0 0 20 20" class="w-4 h-4 fill-current"><polygon points="3.5,4.5 12.5,10 3.5,15.5"/><rect x="14.1" y="4.5" width="2.4" height="11" rx="0.8"/></svg>`,
+  shuffle: `<svg viewBox="0 0 20 20" class="w-4 h-4 stroke-current fill-none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6 H6.5 L13.5 14 H17 M3 14 H6.5 L8.8 11.4 M11.2 8.6 L13.5 6 H17"/><polyline points="14.5,4 17,6 14.5,8"/><polyline points="14.5,12 17,14 14.5,16"/></svg>`,
+  trash: `<svg viewBox="0 0 18 18" class="w-3.5 h-3.5 stroke-current fill-none" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 5 H14.5 M7 5 V3.5 H11 V5 M5.5 5 L6.2 14.5 H11.8 L12.5 5"/></svg>`,
+  mic: `<svg viewBox="0 0 18 18" class="w-4 h-4 stroke-current fill-none" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="6.2" y="2.5" width="5.6" height="8.5" rx="2.8" fill="#e66a3c" fill-opacity="0.35"/><path d="M3.8 8.5 A5.2 5.2 0 0 0 14.2 8.5 M9 13.7 V16"/></svg>`,
+  cam: `<svg viewBox="0 0 18 18" class="w-4 h-4 stroke-current fill-none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="5" width="14" height="9.5" rx="2" fill="#f7cf3b" fill-opacity="0.45"/><circle cx="9" cy="9.8" r="2.7"/></svg>`,
+  photos: `<svg viewBox="0 0 18 18" class="w-4 h-4 stroke-current fill-none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="3" width="14" height="12" rx="2" fill="#69a83c" fill-opacity="0.3"/><circle cx="6.2" cy="6.8" r="1.3" fill="#f7cf3b"/><polyline points="3,13 7.2,8.8 10.5,12 12.8,9.8 15,13"/></svg>`,
+  flip: `<svg viewBox="0 0 18 18" class="w-3.5 h-3.5 stroke-current fill-none" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 7 A6 6 0 0 1 13.8 5.2 M14.5 11 A6 6 0 0 1 4.2 12.8"/><polyline points="12,5.2 14.2,5.4 13.8,3.2"/><polyline points="6,12.8 3.8,12.6 4.2,14.8"/></svg>`,
+  expand: `<svg viewBox="0 0 18 18" class="w-3.5 h-3.5 stroke-current fill-none" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><polyline points="6,3 3,3 3,6"/><polyline points="12,3 15,3 15,6"/><polyline points="6,15 3,15 3,12"/><polyline points="12,15 15,15 15,12"/></svg>`,
+  plant: `<svg viewBox="0 0 28 36" class="w-7 h-9 shrink-0 stroke-current fill-none" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><polygon points="8,24 20,24 18.5,34 9.5,34" fill="#e66a3c" fill-opacity="0.75"/><path d="M14 24 C14 16, 8 12, 4 14 C7 18, 11 20, 14 24 Z" fill="#69a83c" fill-opacity="0.85"/><path d="M14 22 C14 13, 20 8, 24 11 C21 16, 17 18, 14 22 Z" fill="#69a83c" fill-opacity="0.85"/><path d="M14 22 C14 11, 13 6, 14 3" stroke-width="2"/></svg>`,
+  candle: `<svg viewBox="0 0 22 36" class="w-5 h-9 shrink-0 stroke-current fill-none" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M11 3 C8.5 6.5, 9 10, 11 11.5 C13 10, 13.5 6.5, 11 3 Z" fill="#f7cf3b"/><rect x="6" y="13" width="10" height="21" rx="2" fill="#fffdf7"/><path d="M6 16 Q8.5 19 10.5 16 Q13 19 16 16" stroke-width="1.5"/></svg>`,
+  folder: `<svg viewBox="0 0 18 16" class="w-4 h-3.5 inline-block stroke-current fill-none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M1.5 3.5 H6.5 L8 5.5 H16.5 V13.5 H1.5 Z" fill="#f7cf3b" fill-opacity="0.55"/></svg>`,
+  lock: `<svg viewBox="0 0 16 16" class="w-3.5 h-3.5 inline-block stroke-current fill-none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3.2" y="7.2" width="9.6" height="6.8" rx="1.6" fill="#f7cf3b" fill-opacity="0.5"/><path d="M5.5 7.2 V5 A2.5 2.5 0 0 1 10.5 5 V7.2"/></svg>`,
+  pen: `<svg viewBox="0 0 16 16" class="w-3.5 h-3.5 inline-block stroke-current fill-none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M11.5 2.5 L13.5 4.5 L6 12 L3 13 L4 10 Z" fill="#f7cf3b" fill-opacity="0.5"/></svg>`,
+  pin: `<svg viewBox="0 0 18 18" class="w-4 h-4 inline-block stroke-current fill-none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 15.5 C9 15.5 14 10.8 14 7 A5 5 0 1 0 4 7 C4 10.8 9 15.5 9 15.5 Z" fill="#e66a3c" fill-opacity="0.7"/><circle cx="9" cy="7" r="1.8" fill="#fffdf7"/></svg>`
+};
+
+/* ============================================================================
+   HOME SCREEN 8 APP ICONS (DRAG-AND-DROP REORDERABLE)
+   ============================================================================ */
+const HOME_APPS_META = {
+  journal: {
+    label: 'Journal',
+    svg: `<svg viewBox="0 0 48 48" class="w-11 h-11 stroke-current fill-none" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="11" y="6" width="26" height="36" rx="3" fill="#bc9266" fill-opacity="0.55"/><line x1="16" y1="6" x2="16" y2="42"/><path d="M11 12 H15 M11 20 H15 M11 28 H15 M11 36 H15"/><rect x="20" y="13" width="12" height="7" rx="1" fill="#f7cf3b" fill-opacity="0.5"/><line x1="20" y1="26" x2="32" y2="26"/><line x1="20" y1="31" x2="29" y2="31"/></svg>`
+  },
+  books: {
+    label: 'Books',
+    svg: `<svg viewBox="0 0 48 48" class="w-11 h-11 stroke-current fill-none" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="6" y1="39" x2="42" y2="39" stroke-width="2.8"/><rect x="10" y="14" width="7" height="25" rx="1" fill="#e66a3c" fill-opacity="0.65"/><rect x="18" y="9" width="8" height="30" rx="1" fill="#69a83c" fill-opacity="0.55"/><rect x="27" y="16" width="7" height="23" rx="1" fill="#f7cf3b" fill-opacity="0.65"/></svg>`
+  },
+  music: {
+    label: 'Music',
+    svg: `<svg viewBox="0 0 48 48" class="w-11 h-11 stroke-current fill-none" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><circle cx="23" cy="25" r="15.5" fill="#f7cf3b" fill-opacity="0.45"/><circle cx="23" cy="25" r="10.5"/><circle cx="23" cy="25" r="3.5" fill="var(--icon-bg)"/><path d="M23 9.5 C26 4.5, 37 5.5, 39 14 C40 20, 38 28, 41 33"/><circle cx="41" cy="34" r="2" fill="#e66a3c"/></svg>`
+  },
+  people: {
+    label: 'People',
+    svg: `<svg viewBox="0 0 48 48" class="w-11 h-11 stroke-current fill-none" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 14 C9 9, 39 9, 39 14 L39 28 C39 33, 27 33, 22 33 L13 40 L15 33 C11 32, 9 30, 9 28 Z" fill="#f7cf3b" fill-opacity="0.45"/><path d="M24 18 C22 15, 17 16, 17 20 C17 24, 24 28, 24 28 C24 28, 31 24, 31 20 C31 16, 26 15, 24 18 Z" fill="#e66a3c" fill-opacity="0.75"/></svg>`
+  },
+  research: {
+    label: 'Station',
+    svg: `<svg viewBox="0 0 48 48" class="w-11 h-11 stroke-current fill-none" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M7 38 Q24 31 41 38" stroke-width="2.4"/><path d="M24 9 L31 27 L17 27 Z" fill="#f7cf3b" fill-opacity="0.5"/><circle cx="24" cy="20" r="2.8"/><line x1="18" y1="27" x2="14" y2="35"/><line x1="30" y1="27" x2="34" y2="35"/><polygon points="11,11 12.2,14 15.2,15.2 12.2,16.4 11,19.4 9.8,16.4 6.8,15.2 9.8,14" fill="#f7cf3b" stroke-width="1.3"/></svg>`
+  },
+  maps: {
+    label: 'Maps',
+    svg: `<svg viewBox="0 0 48 48" class="w-11 h-11 stroke-current fill-none" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polygon points="8,12 19,9 29,13 40,10 40,36 29,39 19,35 8,38" fill="#69a83c" fill-opacity="0.4"/><line x1="19" y1="9" x2="19" y2="35"/><line x1="29" y1="13" x2="29" y2="39"/><circle cx="24" cy="23" r="4" fill="#2563eb" stroke="#ffffff" stroke-width="1.6"/></svg>`
+  },
+  camera: {
+    label: 'Camera',
+    svg: `<svg viewBox="0 0 48 48" class="w-11 h-11 stroke-current fill-none" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><rect x="7" y="14" width="28" height="21" rx="3" fill="#f7cf3b" fill-opacity="0.55"/><rect x="11" y="10" width="7" height="4" rx="1"/><circle cx="22" cy="24.5" r="6.5"/><circle cx="22" cy="24.5" r="2.8" fill="#e66a3c" fill-opacity="0.5"/><path d="M35 19 C42 18, 44 27, 40 33 C37 37, 34 33, 37 28"/><circle cx="41" cy="25" r="1.5" fill="#e66a3c"/><circle cx="40" cy="31" r="1.5" fill="#69a83c"/></svg>`
+  },
+  photos: {
+    label: 'Photos',
+    svg: `<svg viewBox="0 0 48 48" class="w-11 h-11 stroke-current fill-none" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="8" y="10" width="32" height="28" rx="3" fill="#69a83c" fill-opacity="0.35"/><circle cx="17" cy="18" r="3.2" fill="#f7cf3b"/><polyline points="10,33 19,23 26,30 31,25 38,33"/></svg>`
+  }
+};
+
+/* ============================================================================
+   APPLICATION STATE & STORAGE
+   ============================================================================ */
+const STORAGE_KEY = 'pocketos_release_v1';
+const ACCOUNTS_KEY = 'pocketos_accounts_release_v1';
+
+const PRESET_RGBS = [
+  [247, 241, 226],
+  [222, 235, 247],
+  [224, 238, 224],
+  [248, 228, 232],
+  [24, 30, 42],
+  [18, 24, 34]
+];
+
+const defaultState = {
+  theme: 'light',
+  wallpaperRgb: [247, 241, 226],
+  homeOrder: ['journal', 'books', 'music', 'people', 'research', 'maps', 'camera', 'photos'],
+  activeApp: null,
+
+  // 1. Pocket Journal (Newer years on top, older below; thick kraft paper covers)
+  journals: {
+    '2026': {
+      year: '2026',
+      editable: true,
+      blackCanvas: true,
+      pageIdx: 0,
+      pages: [
+        {
+          id: 'j26-p1',
+          text: 'Tap anywhere on this page to write. Use + Add Element for custom-day trackers, charts, to-do lists, and voice notes.',
+          elements: [
+            {
+              id: 'el-h1',
+              type: 'habit',
+              title: 'Morning Walk Habit',
+              daysCount: 10,
+              widthPct: 100,
+              days: Array(10).fill(false).map((_, i) => i < 3)
+            },
+            {
+              id: 'el-t1',
+              type: 'todo',
+              title: 'Quiet Checklist',
+              widthPct: 100,
+              items: [
+                { id: 'td1', text: 'Read 15 pages of a book', done: true },
+                { id: 'td2', text: 'Step outside for fresh air', done: false }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    '2025': {
+      year: '2025',
+      editable: false,
+      blackCanvas: true,
+      pageIdx: 0,
+      pages: [
+        {
+          id: 'j25-p1',
+          text: '2025 Notebook Archive — Read-only year. Kept quiet notes from slow afternoons and long walks.',
+          elements: [
+            {
+              id: 'el-c25',
+              type: 'chart',
+              title: '2025 Reading Pace',
+              daysCount: 5,
+              widthPct: 100,
+              values: [4, 7, 6, 8, 9]
+            }
+          ]
+        }
+      ]
+    },
+    '2024': {
+      year: '2024',
+      editable: false,
+      blackCanvas: true,
+      pageIdx: 0,
+      pages: [
+        {
+          id: 'j24-p1',
+          text: '2024 Notebook Archive — Read-only year. First pages sketched out for PocketOS.',
+          elements: []
+        }
+      ]
+    }
+  },
+  openJournalYear: null,
+
+  // 2. Bookshelf
+  books: [
+    {
+      id: 'bk-1',
+      title: 'The Quiet Shore',
+      color: '#e66a3c',
+      heightPx: 128,
+      widthPx: 44,
+      coverDataUrl: '',
+      pdfDataUrl: '',
+      currentPage: 1,
+      totalPages: 3,
+      samplePages: [
+        'Page 1 — The Quiet Shore\n\nLow tide left ribbons of sea glass along the warm stones. No feeds, no urgency, only waves.',
+        'Page 2 — Lanterns at Dusk\n\nAlong the harbor wall, small warm lamps flickered awake one by one as evening settled.',
+        'Page 3 — Unhurried Hours\n\nReading a real page feels like stepping into another room where time moves at walking speed.'
+      ]
+    },
+    {
+      id: 'bk-2',
+      title: 'Starlight Notes',
+      color: '#69a83c',
+      heightPx: 140,
+      widthPx: 48,
+      coverDataUrl: '',
+      pdfDataUrl: '',
+      currentPage: 1,
+      totalPages: 2,
+      samplePages: [
+        'Page 1 — Starlight Notes\n\nLight travels quietly across vast distances before reaching our eyes on a clear night.',
+        'Page 2 — Moon Dust & Silence\n\nA stranded station on the lunar ridge records every question born out of curiosity.'
+      ]
+    }
+  ],
+  readingBookId: null,
+  readerExpanded: false,
+  readerZoom: 1,
+
+  // 3. Discman '94 Music Player
+  cds: [
+    {
+      id: 'cd-1',
+      name: 'Sunday Tape Mix',
+      coverDataUrl: '',
+      tracks: [
+        { id: 'tr-1', name: 'Morning Kettle', durationSec: 18, freq: 261.63, audioUrl: '' },
+        { id: 'tr-2', name: 'Yellow Sky Sketch', durationSec: 22, freq: 329.63, audioUrl: '' },
+        { id: 'tr-3', name: 'Walkman Hum', durationSec: 16, freq: 392.00, audioUrl: '' }
+      ]
+    },
+    {
+      id: 'cd-2',
+      name: 'Late Night Drift',
+      coverDataUrl: '',
+      tracks: [
+        { id: 'tr-4', name: 'Crater Wind', durationSec: 20, freq: 293.66, audioUrl: '' },
+        { id: 'tr-5', name: 'Paperback Page', durationSec: 19, freq: 349.23, audioUrl: '' }
+      ]
+    }
+  ],
+  activeCdId: 'cd-1',
+  activeTrackIdx: 0,
+  isPlaying: false,
+  shuffleOn: false,
+  trackElapsedSec: 0,
+
+  // 4. People & Messages (Grey default avatars only; strict unique username enforcement)
+  signedInUser: null, // { username }
+  incomingRequests: ['mina.moon'],
+  sentRequests: [],
+  connections: ['tariq_95'],
+  activeChatPeer: null,
+  chats: {
+    'tariq_95': [
+      { id: 'm1', sender: 'tariq_95', type: 'text', text: 'Hey! Glad we only talk with people we actually know here.', time: '09:12 PM' }
+    ],
+    'mina.moon': [
+      { id: 'm2', sender: 'mina.moon', type: 'text', text: 'Hi! Want to connect on PocketOS?', time: '08:40 PM' }
+    ],
+    'noor.reads': [
+      { id: 'm3', sender: 'noor.reads', type: 'text', text: 'Finished a whole chapter without checking my phone once!', time: '07:55 PM' }
+    ]
+  },
+
+  // 5. Lunar Research Station
+  researchFolders: [
+    {
+      id: 'all-chats',
+      name: 'all chats',
+      isAllChats: true,
+      chats: [
+        {
+          id: 'rc-init-1',
+          name: 'Moon Gravity',
+          messages: [
+            { role: 'user', text: 'Why is gravity on the Moon weaker than on Earth?' },
+            { role: 'bot', text: 'The Moon has roughly one-sixth of Earth’s surface gravity because its mass is about 1.2% of Earth’s and its radius is smaller.' }
+          ]
+        }
+      ]
+    },
+    {
+      id: 'fld-space',
+      name: 'Lunar & Stars',
+      isAllChats: false,
+      chats: []
+    },
+    {
+      id: 'fld-books',
+      name: 'Books & Authors',
+      isAllChats: false,
+      chats: []
+    }
+  ],
+  activeResearchFolderId: 'all-chats',
+  activeResearchChatId: null,
+  researchTyping: false,
+
+  // 6. Maps (Simplified: Google Maps standard view with zoom + current location blue dot + long-press to save & name favorite places)
+  mapCenterLat: 31.9539,
+  mapCenterLng: 35.9106,
+  mapZoom: 15,
+  mapSearchQuery: '',
+  savedPlaces: [
+    { id: 'pl-1', name: 'Cedar Park', lat: 31.9620, lng: 35.9180 },
+    { id: 'pl-2', name: 'Quiet Library', lat: 31.9495, lng: 35.9050 }
+  ],
+
+  // 7 & 8. Camera & Photos
+  camFacing: 'environment',
+  camZoom: 1.0,
+  albums: ['All Photos', '90s Sketches', 'Walks'],
+  activeAlbum: 'All Photos',
+  photos: []
+};
+
+const defaultAccounts = [
+  { username: 'mina.moon', password: '123' },
+  { username: 'tariq_95', password: '123' },
+  { username: 'noor.reads', password: '123' }
+];
+
+let state = loadAppState();
+let accountsDb = loadAccountsDb();
+
+function loadAppState() {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (!raw) return structuredClone(defaultState);
+    const parsed = JSON.parse(raw);
+    return { ...structuredClone(defaultState), ...parsed };
+  } catch (err) {
+    return structuredClone(defaultState);
+  }
+}
+
+function loadAccountsDb() {
+  try {
+    const raw = localStorage.getItem(ACCOUNTS_KEY);
+    if (!raw) return structuredClone(defaultAccounts);
+    const parsed = JSON.parse(raw);
+    return Array.isArray(parsed) && parsed.length ? parsed : structuredClone(defaultAccounts);
+  } catch (err) {
+    return structuredClone(defaultAccounts);
+  }
+}
+
+function saveAppState() {
+  try {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+  } catch (err) {}
+}
+
+function saveAccountsDb() {
+  try {
+    localStorage.setItem(ACCOUNTS_KEY, JSON.stringify(accountsDb));
+  } catch (err) {}
+}
+
+function showToast(msg) {
+  const el = document.getElementById('pocketToast');
+  el.textContent = msg;
+  el.classList.remove('opacity-0');
+  el.classList.add('opacity-100');
+  clearTimeout(window._toastTimer);
+  window._toastTimer = setTimeout(() => {
+    el.classList.remove('opacity-100');
+    el.classList.add('opacity-0');
+  }, 2400);
+}
+
+function escapeHtml(s) {
+  return String(s ?? '')
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;');
+}
+
+function openModal(html) {
+  const modal = document.getElementById('pocketModal');
+  const box = document.getElementById('pocketModalBox');
+  box.innerHTML = html;
+  modal.classList.remove('hidden');
+}
+
+function closeModal() {
+  stopChatCamStream();
+  document.getElementById('pocketModal').classList.add('hidden');
+}
+
+/* Double Confirmation Helper (asks twice before deleting books, tracks, CDs, photos, albums) */
+function doubleConfirmDelete(itemLabel, onConfirmedDelete) {
+  openModal(`
+    <div class="space-y-3">
+      <div class="flex items-center gap-2 font-bold text-sm">
+        ${SKETCH_ICONS.trash}
+        <span>Delete "${escapeHtml(itemLabel)}"?</span>
+      </div>
+      <p class="text-xs opacity-80">First check: Are you sure you want to delete this?</p>
+      <div class="flex gap-2 pt-1">
+        <button onclick="closeModal()" class="sketch-btn flex-1 py-2 text-xs font-bold" style="background: var(--card-alt);">Keep</button>
+        <button id="confirmStepOneBtn" class="sketch-btn flex-1 py-2 text-xs font-bold" style="background: var(--coral-warm); color: #ffffff;">Yes, Continue</button>
+      </div>
+    </div>
+  `);
+
+  document.getElementById('confirmStepOneBtn').onclick = () => {
+    openModal(`
+      <div class="space-y-3">
+        <div class="flex items-center gap-2 font-bold text-sm" style="color: var(--coral-warm);">
+          ${SKETCH_ICONS.trash}
+          <span>Final Confirmation</span>
+        </div>
+        <p class="text-xs opacity-85">Second check: Permanently delete <strong>${escapeHtml(itemLabel)}</strong>? This cannot be undone.</p>
+        <div class="flex gap-2 pt-1">
+          <button onclick="closeModal()" class="sketch-btn flex-1 py-2 text-xs font-bold" style="background: var(--card-alt);">Cancel</button>
+          <button id="confirmStepTwoBtn" class="sketch-btn flex-1 py-2 text-xs font-bold" style="background: #b91c1c; color: #ffffff;">Delete Forever</button>
+        </div>
+      </div>
+    `);
+
+    document.getElementById('confirmStepTwoBtn').onclick = () => {
+      closeModal();
+      onConfirmedDelete();
+    };
+  };
+}
+
+/* ============================================================================
+   REAL CLOCK & REAL DEVICE BATTERY
+   ============================================================================ */
+function startClockAndBattery() {
+  const updateTime = () => {
+    const now = new Date();
+    document.getElementById('realClock').textContent = now.toLocaleTimeString([], {
+      hour: '2-digit',
+      minute: '2-digit'
+    });
+  };
+  updateTime();
+  setInterval(updateTime, 10000);
+
+  const batteryEl = document.getElementById('realBatteryPct');
+  if (navigator.getBattery) {
+    navigator.getBattery().then((bat) => {
+      const renderBat = () => {
+        batteryEl.textContent = `${Math.round(bat.level * 100)}%`;
+      };
+      renderBat();
+      bat.addEventListener('levelchange', renderBat);
+    }).catch(() => {
+      batteryEl.textContent = '100%';
+    });
+  } else {
+    batteryEl.textContent = '100%';
+  }
+}
+
+/* ============================================================================
+   THEME, SOLID RGB WALLPAPER & DRAG-AND-DROP HOME SCREEN
+   ============================================================================ */
+function applyThemeAndWallpaper() {
+  const html = document.documentElement;
+  if (state.theme === 'dark') html.classList.add('dark');
+  else html.classList.remove('dark');
+
+  const [r, g, b] = state.wallpaperRgb;
+  document.documentElement.style.setProperty('--wallpaper-rgb', `${r}, ${g}, ${b}`);
+
+  document.getElementById('rgbR').value = r;
+  document.getElementById('rgbG').value = g;
+  document.getElementById('rgbB').value = b;
+  document.getElementById('rgbPreviewSq').style.backgroundColor = `rgb(${r}, ${g}, ${b})`;
+
+  const lightBtn = document.getElementById('btnThemeLight');
+  const darkBtn = document.getElementById('btnThemeDark');
+  if (state.theme === 'light') {
+    lightBtn.style.background = 'var(--burst-yellow)';
+    lightBtn.style.color = '#163769';
+    darkBtn.style.background = 'var(--card)';
+    darkBtn.style.color = 'var(--ink)';
+  } else {
+    darkBtn.style.background = 'var(--burst-yellow)';
+    darkBtn.style.color = '#141a25';
+    lightBtn.style.background = 'var(--card)';
+    lightBtn.style.color = 'var(--ink)';
+  }
+}
+
+function setThemeMode(mode) {
+  state.theme = mode;
+  applyThemeAndWallpaper();
+  saveAppState();
+}
+
+function renderSwatches() {
+  const row = document.getElementById('swatchRow');
+  row.innerHTML = PRESET_RGBS.map(([r, g, b]) => `
+    <button onclick="setWallpaperRgb(${r}, ${g}, ${b})"
+      title="RGB(${r}, ${g}, ${b})"
+      class="w-4 h-4 rounded-full border shrink-0 transition hover:scale-110"
+      style="background-color: rgb(${r},${g},${b}); border-color: var(--ink);"></button>
+  `).join('');
+}
+
+function setWallpaperRgb(r, g, b) {
+  const clamp = (n) => Math.max(0, Math.min(255, Number.isFinite(n) ? Math.round(n) : 0));
+  state.wallpaperRgb = [clamp(r), clamp(g), clamp(b)];
+  applyThemeAndWallpaper();
+  saveAppState();
+}
+
+function onRgbChange() {
+  const r = parseInt(document.getElementById('rgbR').value || '0', 10);
+  const g = parseInt(document.getElementById('rgbG').value || '0', 10);
+  const b = parseInt(document.getElementById('rgbB').value || '0', 10);
+  setWallpaperRgb(r, g, b);
+}
+
+let draggedHomeAppId = null;
+
+function renderHomeScreen() {
+  const grid = document.getElementById('homeIconGrid');
+  grid.innerHTML = state.homeOrder.map((appId) => {
+    const meta = HOME_APPS_META[appId];
+    if (!meta) return '';
+    return `
+      <button
+        draggable="true"
+        data-app-id="${appId}"
+        ondragstart="onHomeDragStart(event, '${appId}')"
+        ondragover="onHomeDragOver(event)"
+        ondragleave="onHomeDragLeave(event)"
+        ondrop="onHomeDrop(event, '${appId}')"
+        onclick="openApp('${appId}')"
+        class="app-tile-btn flex flex-col items-center gap-1.5 select-none">
+        <div class="app-icon-box w-16 h-16 flex items-center justify-center">
+          ${meta.svg}
+        </div>
+        <span class="text-xs font-bold">${escapeHtml(meta.label)}</span>
+      </button>
+    `;
+  }).join('');
+}
+
+function onHomeDragStart(e, appId) {
+  draggedHomeAppId = appId;
+  if (e.dataTransfer) e.dataTransfer.setData('text/plain', appId);
+}
+
+function onHomeDragOver(e) {
+  e.preventDefault();
+  e.currentTarget.classList.add('drag-over-tile');
+}
+
+function onHomeDragLeave(e) {
+  e.currentTarget.classList.remove('drag-over-tile');
+}
+
+function onHomeDrop(e, targetAppId) {
+  e.preventDefault();
+  e.currentTarget.classList.remove('drag-over-tile');
+  const sourceId = draggedHomeAppId || (e.dataTransfer ? e.dataTransfer.getData('text/plain') : '');
+  draggedHomeAppId = null;
+  if (!sourceId || sourceId === targetAppId) return;
+
+  const fromIdx = state.homeOrder.indexOf(sourceId);
+  const toIdx = state.homeOrder.indexOf(targetAppId);
+  if (fromIdx === -1 || toIdx === -1) return;
+
+  state.homeOrder.splice(fromIdx, 1);
+  state.homeOrder.splice(toIdx, 0, sourceId);
+  saveAppState();
+  renderHomeScreen();
+}
+
+/* ============================================================================
+   APP NAVIGATION LIFECYCLE
+   ============================================================================ */
+function openApp(appId) {
+  document.querySelectorAll('.app-screen').forEach((el) => el.classList.remove('open'));
+  const target = document.getElementById(`app-${appId}`);
+  if (!target) return;
+  state.activeApp = appId;
+  target.classList.add('open');
+
+  if (appId === 'journal') renderJournal();
+  if (appId === 'books') renderBooks();
+  if (appId === 'music') renderMusic();
+  if (appId === 'people') renderPeople();
+  if (appId === 'research') renderResearch();
+  if (appId === 'maps') renderMaps();
+  if (appId === 'camera') startCamera();
+  else stopCamera();
+  if (appId === 'photos') renderPhotos();
+}
+
+function closeApp() {
+  stopCamera();
+  stopChatCamStream();
+  document.querySelectorAll('.app-screen').forEach((el) => {
+    el.classList.remove('open');
+    el.classList.remove('expanded-reader');
+  });
+  state.activeApp = null;
+}
+
+/* ============================================================================
+   APP 1: POCKET JOURNAL
+   ============================================================================ */
+let draggedJournalElIdx = null;
+
+function renderJournal() {
+  const body = document.getElementById('journalBody');
+  const badge = document.getElementById('journalModeBadge');
+  const yr = state.openJournalYear;
+
+  if (!yr) {
+    badge.textContent = 'Stack';
+    const years = Object.keys(state.journals).sort((a, b) => Number(b) - Number(a));
+    body.innerHTML = `
+      <div class="anim-pop space-y-3">
+        <p class="text-xs opacity-80">Newest year sits on top. Spine thickness reflects pages &amp; elements. Past years are read-only.</p>
+        <div class="flex flex-col gap-3">
+          ${years.map((y) => {
+            const j = state.journals[y];
+            const filledCount = j.pages.reduce((acc, p) => acc + p.elements.length + (p.text.trim() ? 1 : 0), 0);
+            const heightPx = Math.min(114, Math.max(58, 48 + j.pages.length * 10 + filledCount * 4));
+            return `
+              <button onclick="openJournalYear('${y}')"
+                class="kraft-cover w-full rounded-2xl px-4 flex items-center justify-between text-left transition-transform hover:translate-x-1 active:scale-[0.98] relative overflow-hidden"
+                style="height: ${heightPx}px;">
+                <div class="absolute left-3 inset-y-0 w-2.5 border-r-2 border-dashed border-[#472b12]/60 bg-[#7a522a]/30"></div>
+                <div class="pl-5">
+                  <div class="text-xl font-bold">${escapeHtml(j.year)}</div>
+                  <div class="text-xs opacity-85">${j.pages.length} page${j.pages.length === 1 ? '' : 's'} • ${filledCount} entries</div>
+                </div>
+                <span class="px-2.5 py-1 rounded-full text-xs font-bold border-2 border-[#472b12] flex items-center gap-1" style="background: #fffdf7; color: #2b1707;">
+                  ${j.editable ? `${SKETCH_ICONS.pen}<span>Edit</span>` : `${SKETCH_ICONS.lock}<span>Read-Only</span>`}
+                </span>
+              </button>
+            `;
+          }).join('')}
+        </div>
+      </div>
+    `;
+    return;
+  }
+
+  const j = state.journals[yr];
+  badge.textContent = j.editable ? `${yr} • Edit` : `${yr} • Read-Only`;
+  const pageIdx = Math.min(j.pageIdx || 0, j.pages.length - 1);
+  const page = j.pages[pageIdx];
+  const isBlack = j.blackCanvas !== false;
+
+  body.innerHTML = `
+    <div class="anim-pop flex flex-col h-full space-y-2.5">
+      <div class="flex items-center justify-between gap-1.5 flex-wrap">
+        <button onclick="openJournalYear(null)" class="sketch-btn px-2.5 py-1 text-xs font-bold" style="background: var(--card);">‹ Years</button>
+
+        <div class="flex items-center gap-1.5 text-xs font-bold">
+          <button onclick="stepJournalPage(-1)" ${pageIdx === 0 ? 'disabled' : ''} class="px-2 py-0.5 rounded border-2 disabled:opacity-35" style="border-color: var(--ink); background: var(--card);">‹</button>
+          <span>Page ${pageIdx + 1}/${j.pages.length}</span>
+          <button onclick="stepJournalPage(1)" ${pageIdx >= j.pages.length - 1 ? 'disabled' : ''} class="px-2 py-0.5 rounded border-2 disabled:opacity-35" style="border-color: var(--ink); background: var(--card);">›</button>
+          ${j.editable ? `<button onclick="addJournalPage()" class="sketch-btn px-2 py-0.5 text-[11px]" style="background: var(--card);">+ Page</button>` : ''}
+        </div>
+
+        ${j.editable ? `
+          <button onclick="openAddJournalElementModal()" class="sketch-btn px-2.5 py-1 text-xs font-bold" style="background: var(--burst-yellow); color: #163769;">
+            + Add Element
+          </button>
+        ` : `<span class="text-xs font-bold opacity-70">Read-Only</span>`}
+      </div>
+
+      <div class="flex-1 rounded-2xl border-2 p-3 overflow-y-auto scroll-thin flex flex-col gap-3"
+        style="background: ${isBlack ? '#0b0d12' : '#fffdf7'}; color: ${isBlack ? '#f4f6fc' : '#163769'}; border-color: var(--ink);">
+        <div class="flex items-center justify-between text-[11px] opacity-70 border-b border-dashed pb-1" style="border-color: currentColor;">
+          <span>${yr} Pocket Page ${pageIdx + 1}</span>
+          <button onclick="toggleJournalPageSurface()" class="underline">${isBlack ? 'Black Page' : 'Paper Page'}</button>
+        </div>
+
+        <textarea
+          ${j.editable ? `oninput="onJournalTextInput(this.value)"` : 'readonly'}
+          rows="4"
+          placeholder="Tap here to write..."
+          class="w-full bg-transparent text-sm leading-relaxed outline-none resize-none">${escapeHtml(page.text)}</textarea>
+
+        <div class="space-y-3">
+          ${page.elements.map((el, idx) => renderJournalElementCard(el, idx, j.editable, isBlack)).join('')}
+        </div>
+      </div>
+    </div>
+  `;
+}
+
+function renderJournalElementCard(el, idx, editable, isBlack) {
+  const boxStyle = isBlack
+    ? 'background: #151922; border-color: rgba(244,246,252,0.45); color: #f4f6fc;'
+    : 'background: #f4ecda; border-color: #163769; color: #163769;';
+
+  let content = '';
+
+  if (el.type === 'habit') {
+    content = `
+      <div class="grid grid-cols-5 gap-1 pt-1">
+        ${el.days.map((done, dIdx) => `
+          <button ${editable ? `onclick="toggleJournalHabit(${idx}, ${dIdx})"` : 'disabled'}
+            class="h-7 rounded-lg border text-xs font-bold transition ${done ? 'bg-[#69a83c] text-white' : 'opacity-75'}"
+            style="border-color: currentColor;">
+            ${done ? 'OK' : `D${dIdx + 1}`}
+          </button>
+        `).join('')}
+      </div>
+    `;
+  } else if (el.type === 'chart') {
+    const maxV = Math.max(10, ...el.values);
+    content = `
+      <div class="flex items-end gap-1.5 h-20 pt-2 overflow-x-auto pb-1">
+        ${el.values.map((val, vIdx) => `
+          <button ${editable ? `onclick="bumpJournalChartVal(${idx}, ${vIdx})"` : 'disabled'}
+            class="min-w-[24px] flex-1 flex flex-col items-center gap-0.5 h-full justify-end">
+            <div class="w-full rounded-t bg-[#f7cf3b] border border-current transition-all" style="height: ${Math.max(12, Math.round((val / maxV) * 100))}%;"></div>
+            <span class="text-[10px] opacity-80">${vIdx + 1}</span>
+          </button>
+        `).join('')}
+      </div>
+    `;
+  } else if (el.type === 'todo') {
+    content = `
+      <div class="space-y-1.5 pt-1">
+        ${el.items.map((item, tIdx) => `
+          <div class="flex items-center justify-between gap-2 text-xs py-0.5">
+            <label class="flex items-center gap-2 flex-1 min-w-0 ${editable ? 'cursor-pointer' : ''}">
+              <input type="checkbox" ${item.done ? 'checked' : ''} ${editable ? `onchange="toggleJournalTodo(${idx}, ${tIdx})"` : 'disabled'}>
+              <span class="truncate ${item.done ? 'line-through opacity-55' : ''}">${escapeHtml(item.text)}</span>
+            </label>
+            ${editable ? `
+              <button onclick="deleteJournalTodo(${idx}, ${tIdx})" title="Delete task" class="px-1.5 py-0.5 rounded border text-[10px] font-bold shrink-0" style="border-color: currentColor;">
+                Del
+              </button>
+            ` : ''}
+          </div>
+        `).join('')}
+        ${editable ? `
+          <div class="flex gap-1.5 pt-1">
+            <input id="jTodoNew-${idx}" type="text" placeholder="Add a task..." class="flex-1 text-xs px-2 py-1 rounded-lg border bg-transparent outline-none" style="border-color: currentColor;">
+            <button onclick="addJournalTodo(${idx})" class="px-2.5 py-1 rounded-lg text-xs font-bold bg-[#f7cf3b] text-[#163769]">+ Task</button>
+          </div>
+        ` : ''}
+      </div>
+    `;
+  } else if (el.type === 'voice') {
+    content = `
+      <div class="flex items-center justify-between pt-1">
+        <span class="text-xs opacity-80">Voice Note (${el.duration || '0:10'})</span>
+        <button onclick="playBeep(${el.freq || 350})" class="px-3 py-1 rounded-lg text-xs font-bold bg-[#e66a3c] text-white">Play</button>
+      </div>
+    `;
+  }
+
+  return `
+    <div
+      ${editable ? `draggable="true" ondragstart="onJournalElDragStart(${idx})" ondragover="event.preventDefault()" ondrop="onJournalElDrop(${idx})"` : ''}
+      style="width: ${el.widthPct || 100}%; ${boxStyle}"
+      class="rounded-xl border-2 p-2.5 transition-all">
+      <div class="flex items-center justify-between gap-1 mb-1">
+        <span class="text-xs font-bold truncate">${editable ? ':: ' : ''}${escapeHtml(el.title)}</span>
+        ${editable ? `
+          <div class="flex items-center gap-1 shrink-0">
+            <button onclick="cycleJournalElWidth(${idx})" class="px-1.5 py-0.5 rounded border text-[10px] font-bold" style="border-color: currentColor;">${el.widthPct || 100}%</button>
+            <button onclick="removeJournalEl(${idx})" class="px-1.5 py-0.5 rounded border text-[10px] font-bold" style="border-color: currentColor;">X</button>
+          </div>
+        ` : ''}
+      </div>
+      ${content}
+    </div>
+  `;
+}
+
+function openJournalYear(yr) {
+  state.openJournalYear = yr;
+  renderJournal();
+}
+
+function stepJournalPage(delta) {
+  const j = state.journals[state.openJournalYear];
+  if (!j) return;
+  j.pageIdx = Math.max(0, Math.min(j.pages.length - 1, (j.pageIdx || 0) + delta));
+  saveAppState();
+  renderJournal();
+}
+
+function addJournalPage() {
+  const j = state.journals[state.openJournalYear];
+  if (!j || !j.editable) return;
+  j.pages.push({ id: 'jp-' + Date.now(), text: '', elements: [] });
+  j.pageIdx = j.pages.length - 1;
+  saveAppState();
+  renderJournal();
+  showToast(`Added Page ${j.pages.length}`);
+}
+
+function toggleJournalPageSurface() {
+  const j = state.journals[state.openJournalYear];
+  if (!j) return;
+  j.blackCanvas = !(j.blackCanvas !== false);
+  saveAppState();
+  renderJournal();
+}
+
+function onJournalTextInput(val) {
+  const j = state.journals[state.openJournalYear];
+  if (!j || !j.editable) return;
+  j.pages[j.pageIdx].text = val;
+  saveAppState();
+}
+
+function openAddJournalElementModal() {
+  openModal(`
+    <div class="space-y-3">
+      <div class="flex items-center justify-between">
+        <h3 class="text-sm font-bold">+ Add Journal Element</h3>
+        <button onclick="closeModal()" class="text-xs font-bold">X</button>
+      </div>
+      <div>
+        <label class="block text-xs font-bold mb-1">Title</label>
+        <input id="jElTitleInput" type="text" placeholder="e.g. Reading Tracker" class="w-full text-xs px-3 py-2 rounded-xl border-2 outline-none" style="background: var(--card-alt); border-color: var(--ink);">
+      </div>
+      <div>
+        <label class="block text-xs font-bold mb-1">Number of Days / Bars (for Habit Tracker or Chart)</label>
+        <input id="jElDaysInput" type="number" min="1" max="60" value="14" class="w-full text-xs px-3 py-2 rounded-xl border-2 outline-none" style="background: var(--card-alt); border-color: var(--ink);">
+      </div>
+      <div class="grid grid-cols-2 gap-2">
+        <button onclick="createJournalElement('habit')" class="sketch-btn p-2.5 text-xs font-bold" style="background: var(--card-alt);">Habit Tracker</button>
+        <button onclick="createJournalElement('chart')" class="sketch-btn p-2.5 text-xs font-bold" style="background: var(--card-alt);">Chart</button>
+        <button onclick="createJournalElement('todo')" class="sketch-btn p-2.5 text-xs font-bold" style="background: var(--card-alt);">To-Do List</button>
+        <button onclick="createJournalElement('voice')" class="sketch-btn p-2.5 text-xs font-bold" style="background: var(--card-alt);">Voice Note</button>
+      </div>
+    </div>
+  `);
+}
+
+function createJournalElement(type) {
+  const j = state.journals[state.openJournalYear];
+  if (!j || !j.editable) return;
+  const page = j.pages[j.pageIdx];
+  const title = (document.getElementById('jElTitleInput')?.value || '').trim() || (
+    type === 'habit' ? 'Habit Tracker' : type === 'chart' ? 'Progress Chart' : type === 'todo' ? 'To-Do List' : 'Voice Note'
+  );
+  const daysCount = Math.max(1, Math.min(60, parseInt(document.getElementById('jElDaysInput')?.value || '10', 10)));
+
+  if (type === 'habit') {
+    page.elements.push({ id: 'el-' + Date.now(), type, title, daysCount, widthPct: 100, days: Array(daysCount).fill(false) });
+  } else if (type === 'chart') {
+    page.elements.push({ id: 'el-' + Date.now(), type, title, daysCount, widthPct: 100, values: Array(daysCount).fill(3) });
+  } else if (type === 'todo') {
+    page.elements.push({ id: 'el-' + Date.now(), type, title, widthPct: 100, items: [{ id: 'td-' + Date.now(), text: 'New task', done: false }] });
+  } else {
+    page.elements.push({ id: 'el-' + Date.now(), type, title, widthPct: 100, duration: '0:08', freq: 360 });
+  }
+
+  saveAppState();
+  closeModal();
+  renderJournal();
+}
+
+function onJournalElDragStart(idx) {
+  draggedJournalElIdx = idx;
+}
+
+function onJournalElDrop(targetIdx) {
+  const j = state.journals[state.openJournalYear];
+  if (!j || !j.editable || draggedJournalElIdx === null || draggedJournalElIdx === targetIdx) return;
+  const els = j.pages[j.pageIdx].elements;
+  const [moved] = els.splice(draggedJournalElIdx, 1);
+  els.splice(targetIdx, 0, moved);
+  draggedJournalElIdx = null;
+  saveAppState();
+  renderJournal();
+}
+
+function cycleJournalElWidth(idx) {
+  const j = state.journals[state.openJournalYear];
+  const el = j?.pages[j.pageIdx]?.elements[idx];
+  if (!el) return;
+  const widths = [100, 80, 65];
+  el.widthPct = widths[(widths.indexOf(el.widthPct || 100) + 1) % widths.length];
+  saveAppState();
+  renderJournal();
+}
+
+function removeJournalEl(idx) {
+  const j = state.journals[state.openJournalYear];
+  if (!j || !j.editable) return;
+  j.pages[j.pageIdx].elements.splice(idx, 1);
+  saveAppState();
+  renderJournal();
+}
+
+function toggleJournalHabit(elIdx, dayIdx) {
+  const j = state.journals[state.openJournalYear];
+  const el = j?.pages[j.pageIdx]?.elements[elIdx];
+  if (!el) return;
+  el.days[dayIdx] = !el.days[dayIdx];
+  saveAppState();
+  renderJournal();
+}
+
+function bumpJournalChartVal(elIdx, valIdx) {
+  const j = state.journals[state.openJournalYear];
+  const el = j?.pages[j.pageIdx]?.elements[elIdx];
+  if (!el) return;
+  el.values[valIdx] = (el.values[valIdx] % 10) + 1;
+  saveAppState();
+  renderJournal();
+}
+
+function toggleJournalTodo(elIdx, itemIdx) {
+  const j = state.journals[state.openJournalYear];
+  const it = j?.pages[j.pageIdx]?.elements[elIdx]?.items?.[itemIdx];
+  if (!it) return;
+  it.done = !it.done;
+  saveAppState();
+  renderJournal();
+}
+
+function addJournalTodo(elIdx) {
+  const inp = document.getElementById(`jTodoNew-${elIdx}`);
+  const txt = (inp?.value || '').trim();
+  if (!txt) return;
+  const j = state.journals[state.openJournalYear];
+  const el = j?.pages[j.pageIdx]?.elements[elIdx];
+  if (!el) return;
+  el.items.push({ id: 'td-' + Date.now(), text: txt, done: false });
+  saveAppState();
+  renderJournal();
+}
+
+function deleteJournalTodo(elIdx, itemIdx) {
+  const j = state.journals[state.openJournalYear];
+  const el = j?.pages[j.pageIdx]?.elements[elIdx];
+  if (!el) return;
+  el.items.splice(itemIdx, 1);
+  saveAppState();
+  renderJournal();
+}
+
+/* ============================================================================
+   APP 2: BOOKSHELF
+   ============================================================================ */
+let draggedBookId = null;
+
+function renderBooks() {
+  const body = document.getElementById('booksBody');
+  const topBar = document.getElementById('booksTopBar');
+  const counter = document.getElementById('booksShelfCounter');
+  const shelvesCount = Math.max(1, Math.ceil(state.books.length / 5));
+  counter.textContent = `${shelvesCount} Shelf${shelvesCount === 1 ? '' : 'ves'}`;
+
+  if (state.readingBookId) {
+    const book = state.books.find((b) => b.id === state.readingBookId);
+    if (!book) {
+      state.readingBookId = null;
+      renderBooks();
+      return;
+    }
+
+    const screenEl = document.getElementById('app-books');
+    if (state.readerExpanded) screenEl.classList.add('expanded-reader');
+    else screenEl.classList.remove('expanded-reader');
+    topBar.style.display = state.readerExpanded ? 'none' : 'flex';
+
+    body.innerHTML = `
+      <div class="anim-pop flex flex-col h-full gap-2.5">
+        <div class="flex items-center justify-between gap-1.5 flex-wrap">
+          <button onclick="exitBookReader()" class="sketch-btn px-2.5 py-1 text-xs font-bold" style="background: var(--card);">‹ Shelf</button>
+          <span class="text-xs font-bold">Page ${book.currentPage} / ${book.totalPages}</span>
+          <div class="flex items-center gap-1">
+            <button onclick="adjustReaderZoom(-0.2)" class="sketch-btn px-2 py-0.5 text-xs font-bold" style="background: var(--card);">-</button>
+            <span id="readerZoomPctLabel" class="text-[11px] font-bold">${Math.round(state.readerZoom * 100)}%</span>
+            <button onclick="adjustReaderZoom(0.2)" class="sketch-btn px-2 py-0.5 text-xs font-bold" style="background: var(--card);">+</button>
+            <button onclick="toggleReaderExpand()" title="Expand to fill screen" class="sketch-btn px-2 py-1 text-xs font-bold" style="background: var(--burst-yellow); color: #163769;">
+              ${SKETCH_ICONS.expand}
+            </button>
+          </div>
+        </div>
+
+        <div id="pdfPageRenderArea" class="flex-1 rounded-2xl border-2 p-3 overflow-auto scroll-thin flex items-start justify-center" style="background: var(--card); border-color: var(--ink);"></div>
+
+        <div class="flex items-center justify-between gap-2">
+          <button onclick="turnBookPage(-1)" ${book.currentPage <= 1 ? 'disabled' : ''} class="sketch-btn flex-1 py-2 text-xs font-bold disabled:opacity-40" style="background: var(--card);">Previous Page</button>
+          <button onclick="turnBookPage(1)" ${book.currentPage >= book.totalPages ? 'disabled' : ''} class="sketch-btn flex-1 py-2 text-xs font-bold disabled:opacity-40" style="background: var(--ink); color: var(--card);">Next Page</button>
+        </div>
+      </div>
+    `;
+
+    renderBookPageVisual(book);
+    return;
+  }
+
+  document.getElementById('app-books').classList.remove('expanded-reader');
+  topBar.style.display = 'flex';
+
+  const shelves = [];
+  for (let i = 0; i < state.books.length; i += 5) {
+    shelves.push(state.books.slice(i, i + 5));
+  }
+  if (!shelves.length) shelves.push([]);
+
+  body.innerHTML = `
+    <div class="anim-pop space-y-5">
+      ${shelves.map((shelfBooks, sIdx) => `
+        <div class="space-y-1">
+          <div class="flex items-center justify-between text-xs font-bold opacity-75 px-1">
+            <span>Shelf ${sIdx + 1}</span>
+            <span>${shelfBooks.length} / 5</span>
+          </div>
+          <div class="rounded-2xl pt-3 px-3 pb-0 border-2 relative"
+            style="border-color: var(--ink); background: var(--card);"
+            ondragover="event.preventDefault()"
+            ondrop="onBookShelfDrop(event)">
+            <div class="flex items-end justify-between gap-2 min-h-[148px]">
+              ${SKETCH_ICONS.plant}
+              <div class="flex items-end gap-2 flex-1 justify-center flex-wrap">
+                ${shelfBooks.map((bk) => `
+                  <div class="flex flex-col items-center gap-1">
+                    <button
+                      draggable="true"
+                      ondragstart="onBookDragStart(event, '${bk.id}')"
+                      onclick="openBookReader('${bk.id}')"
+                      title="${escapeHtml(bk.title)}"
+                      class="rounded-t-lg border-2 flex items-center justify-center p-1 transition-transform hover:-translate-y-2"
+                      style="width: ${bk.widthPx || 44}px; height: ${bk.heightPx || 128}px; background-color: ${bk.color || '#e66a3c'}; border-color: var(--ink); box-shadow: 2px 0px 0px var(--ink);">
+                      <span class="text-[10px] font-bold text-white [writing-mode:vertical-rl] rotate-180 truncate max-h-24">
+                        ${escapeHtml(bk.title)}
+                      </span>
+                    </button>
+                    <button onclick="confirmDeleteBook('${bk.id}')" class="px-1.5 py-0.5 rounded border text-[9px] font-bold" style="border-color: var(--ink); background: var(--card-alt);">Del</button>
+                  </div>
+                `).join('')}
+              </div>
+              ${SKETCH_ICONS.candle}
+            </div>
+            <div class="h-3.5 -mx-3 rounded-b-xl border-t-2 ink-hatch" style="border-color: var(--ink); background-color: var(--card-alt);"></div>
+          </div>
+        </div>
+      `).join('')}
+    </div>
+
+    <div class="pt-5 pb-1 flex justify-center">
+      <button onclick="openGetBooksModal()" class="sketch-btn w-full py-3 text-sm font-bold" style="background: var(--burst-yellow); color: #163769;">
+        +get books
+      </button>
+    </div>
+  `;
+}
+
+async function renderBookPageVisual(book) {
+  const area = document.getElementById('pdfPageRenderArea');
+  if (!area) return;
+
+  if (book.pdfDataUrl && window.pdfjsLib) {
+    try {
+      area.innerHTML = `<div class="text-xs font-bold py-6">Rendering page image...</div>`;
+      const loadingTask = pdfjsLib.getDocument(book.pdfDataUrl);
+      const pdf = await loadingTask.promise;
+      book.totalPages = pdf.numPages;
+      const pageNum = Math.max(1, Math.min(pdf.numPages, book.currentPage || 1));
+      book.currentPage = pageNum;
+
+      const page = await pdf.getPage(pageNum);
+      const viewport = page.getViewport({ scale: 1.15 * state.readerZoom });
+      const canvas = document.createElement('canvas');
+      const ctx = canvas.getContext('2d');
+      canvas.width = viewport.width;
+      canvas.height = viewport.height;
+      canvas.style.maxWidth = '100%';
+      canvas.style.height = 'auto';
+      canvas.className = 'rounded-lg border';
+      canvas.style.borderColor = 'var(--ink)';
+
+      await page.render({ canvasContext: ctx, viewport }).promise;
+      area.innerHTML = '';
+      area.appendChild(canvas);
+      return;
+    } catch (err) {}
+  }
+
+  const pages = book.samplePages || ['Page 1'];
+  const idx = Math.max(0, Math.min(pages.length - 1, (book.currentPage || 1) - 1));
+  area.innerHTML = `
+    <div style="transform: scale(${state.readerZoom}); transform-origin: top center; background: var(--card-alt); border-color: var(--ink);" class="w-full rounded-xl border-2 p-4 text-sm leading-relaxed whitespace-pre-line transition-transform">
+      ${escapeHtml(pages[idx])}
+    </div>
+  `;
+}
+
+function openBookReader(id) {
+  state.readingBookId = id;
+  state.readerZoom = 1;
+  renderBooks();
+}
+
+function exitBookReader() {
+  state.readingBookId = null;
+  state.readerExpanded = false;
+  state.readerZoom = 1;
+  renderBooks();
+}
+
+function toggleReaderExpand() {
+  state.readerExpanded = !state.readerExpanded;
+  renderBooks();
+}
+
+function adjustReaderZoom(delta) {
+  state.readerZoom = Math.max(0.6, Math.min(2.2, Number((state.readerZoom + delta).toFixed(1))));
+  const book = state.books.find((b) => b.id === state.readingBookId);
+  if (book) renderBookPageVisual(book);
+  const pctEl = document.getElementById('readerZoomPctLabel');
+  if (pctEl) pctEl.textContent = `${Math.round(state.readerZoom * 100)}%`;
+}
+
+function turnBookPage(delta) {
+  const book = state.books.find((b) => b.id === state.readingBookId);
+  if (!book) return;
+  book.currentPage = Math.max(1, Math.min(book.totalPages || 1, (book.currentPage || 1) + delta));
+  saveAppState();
+  renderBooks();
+}
+
+function onBookDragStart(e, id) {
+  draggedBookId = id;
+  if (e.dataTransfer) e.dataTransfer.setData('text/plain', id);
+}
+
+function onBookShelfDrop(e) {
+  e.preventDefault();
+  const srcId = draggedBookId || (e.dataTransfer ? e.dataTransfer.getData('text/plain') : '');
+  draggedBookId = null;
+  if (!srcId) return;
+  const idx = state.books.findIndex((b) => b.id === srcId);
+  if (idx === -1) return;
+  const [moved] = state.books.splice(idx, 1);
+  state.books.push(moved);
+  saveAppState();
+  renderBooks();
+}
+
+function confirmDeleteBook(id) {
+  const bk = state.books.find((b) => b.id === id);
+  if (!bk) return;
+  doubleConfirmDelete(bk.title, () => {
+    state.books = state.books.filter((b) => b.id !== id);
+    if (state.readingBookId === id) state.readingBookId = null;
+    saveAppState();
+    renderBooks();
+    showToast('Book deleted');
+  });
+}
+
+function openGetBooksModal() {
+  openModal(`
+    <div class="space-y-3">
+      <div class="flex items-center justify-between">
+        <h3 class="text-sm font-bold">+get books</h3>
+        <button onclick="closeModal()" class="text-xs font-bold">X</button>
+      </div>
+      <div>
+        <label class="block text-xs font-bold mb-1">Book Title</label>
+        <input id="newBookTitle" type="text" placeholder="Book title..." class="w-full text-xs px-3 py-2 rounded-xl border-2 outline-none" style="background: var(--card-alt); border-color: var(--ink);">
+      </div>
+      <div>
+        <label class="block text-xs font-bold mb-1">PDF File (renders real pages &amp; art)</label>
+        <input id="newBookPdf" type="file" accept=".pdf,application/pdf" class="w-full text-xs">
+      </div>
+      <div>
+        <label class="block text-xs font-bold mb-1">Cover Image (Optional)</label>
+        <input id="newBookCover" type="file" accept="image/*" class="w-full text-xs">
+      </div>
+      <button onclick="submitGetBook()" class="sketch-btn w-full py-2.5 text-xs font-bold" style="background: var(--ink); color: var(--card);">Add to Bookshelf</button>
+    </div>
+  `);
+}
+
+async function submitGetBook() {
+  const title = (document.getElementById('newBookTitle').value || '').trim() || `Book ${state.books.length + 1}`;
+  const pdfFile = document.getElementById('newBookPdf').files[0];
+  const coverFile = document.getElementById('newBookCover').files[0];
+
+  let pdfDataUrl = '';
+  let totalPages = 2;
+  if (pdfFile) {
+    pdfDataUrl = await readFileAsDataUrl(pdfFile);
+    if (window.pdfjsLib && pdfDataUrl) {
+      try {
+        const doc = await pdfjsLib.getDocument(pdfDataUrl).promise;
+        totalPages = doc.numPages || 1;
+      } catch (e) {}
+    }
+  }
+
+  const coverDataUrl = coverFile ? await readFileAsDataUrl(coverFile) : '';
+  const palette = ['#e66a3c', '#69a83c', '#3b73c4', '#c9572e', '#7c69b8'];
+  const prevShelves = Math.max(1, Math.ceil(state.books.length / 5));
+
+  state.books.push({
+    id: 'bk-' + Date.now(),
+    title,
+    color: palette[state.books.length % palette.length],
+    heightPx: 120 + ((state.books.length * 9) % 28),
+    widthPx: 40 + ((state.books.length * 4) % 14),
+    coverDataUrl,
+    pdfDataUrl,
+    currentPage: 1,
+    totalPages,
+    samplePages: [
+      `Page 1 — ${title}\n\nUploaded to your PocketOS bookshelf.`,
+      `Page 2 — ${title}\n\nCalm reading space.`
+    ]
+  });
+
+  const nextShelves = Math.max(1, Math.ceil(state.books.length / 5));
+  saveAppState();
+  closeModal();
+  renderBooks();
+  if (nextShelves > prevShelves) showToast(`Shelf ${nextShelves} unlocked!`);
+  else showToast(`Added "${title}"`);
+}
+
+/* ============================================================================
+   APP 3: DISCMAN '94 MUSIC PLAYER
+   ============================================================================ */
+let cdTickInterval = null;
+let audioCtx = null;
+let cdAudioElement = new Audio();
+let draggedCdId = null;
+
+function renderMusic() {
+  const body = document.getElementById('musicBody');
+  const cd = state.cds.find((c) => c.id === state.activeCdId) || state.cds[0];
+  const track = cd?.tracks?.[state.activeTrackIdx] || null;
+  const dur = track ? (track.durationSec || 20) : 20;
+  const elapsed = Math.min(dur, state.trackElapsedSec || 0);
+  const remaining = Math.max(0, dur - elapsed);
+  const pct = dur > 0 ? Math.min(100, Math.round((elapsed / dur) * 100)) : 0;
+
+  body.innerHTML = `
+    <div class="anim-pop space-y-3.5">
+      <div class="grid grid-cols-12 gap-2.5 items-center">
+        <div class="col-span-7 flex flex-col items-center">
+          <div
+            ondragover="event.preventDefault()"
+            ondrop="onCdDropToPlayer(event)"
+            class="w-40 h-40 rounded-full border-2 flex items-center justify-center relative ink-hatch"
+            style="background: var(--card); border-color: var(--ink); box-shadow: 4px 4px 0px var(--ink);">
+            <div class="w-28 h-28 rounded-full border-2 flex items-center justify-center relative overflow-hidden ${state.isPlaying ? 'cd-spin' : 'cd-paused'}"
+              style="background: var(--card-alt); border-color: var(--ink);">
+              ${cd?.coverDataUrl
+                ? `<img src="${cd.coverDataUrl}" alt="CD Cover" class="w-full h-full object-cover">`
+                : `<span class="text-[10px] font-bold px-2 text-center truncate">${escapeHtml(cd?.name || 'CD')}</span>`
+              }
+              <div class="w-7 h-7 rounded-full border-2 absolute z-10" style="background: var(--card); border-color: var(--ink);"></div>
+            </div>
+          </div>
+          <div class="text-xs font-bold mt-1.5 truncate max-w-full">${escapeHtml(cd?.name || 'No CD')}</div>
+        </div>
+
+        <div class="col-span-5 space-y-1.5 max-h-44 overflow-y-auto scroll-thin pr-0.5">
+          <div class="text-[11px] font-bold opacity-75">CDs</div>
+          ${state.cds.map((item) => `
+            <div
+              draggable="true"
+              ondragstart="onCdDragStart(event, '${item.id}')"
+              class="p-2 rounded-xl border-2 flex items-center justify-between gap-1 ${item.id === cd?.id ? 'ink-hatch' : ''}"
+              style="background: var(--card); border-color: var(--ink);">
+              <button onclick="selectCd('${item.id}')" class="text-left min-w-0 flex-1">
+                <div class="text-xs font-bold truncate">${escapeHtml(item.name)}</div>
+                <div class="text-[10px] opacity-70">${item.tracks.length}/30</div>
+              </button>
+              <button onclick="confirmDeleteCd('${item.id}')" title="Delete CD" class="p-1 rounded border shrink-0" style="border-color: var(--ink);">
+                ${SKETCH_ICONS.trash}
+              </button>
+            </div>
+          `).join('')}
+        </div>
+      </div>
+
+      <div class="sketch-frame p-3 space-y-2.5" style="background: var(--card);">
+        <div class="text-xs font-bold truncate">
+          ${track ? `${state.activeTrackIdx + 1}. ${escapeHtml(track.name)}` : 'No track selected'}
+        </div>
+
+        <div class="space-y-1">
+          <div id="cdScrubTrack"
+            onmousedown="scrubCdPointer(event)"
+            ontouchmove="scrubCdPointer(event)"
+            class="w-full h-2.5 rounded-full border relative cursor-pointer"
+            style="background: var(--card-alt); border-color: var(--ink);">
+            <div class="h-full rounded-full" style="width: ${pct}%; background: var(--burst-yellow);"></div>
+            <div style="left: ${pct}%; background: var(--ink); border-color: var(--card);" class="w-4 h-4 rounded-full border-2 -translate-x-1/2 -top-[3.5px] absolute"></div>
+          </div>
+          <div class="flex items-center justify-between text-[11px] font-bold">
+            <span>-${formatSec(remaining)}</span>
+            <span>+${formatSec(elapsed)}</span>
+          </div>
+        </div>
+
+        <div class="flex items-center justify-center gap-2.5">
+          <button onclick="toggleShuffle()" title="Shuffle" class="sketch-btn p-2" style="background: ${state.shuffleOn ? 'var(--burst-yellow)' : 'var(--card-alt)'};">
+            ${SKETCH_ICONS.shuffle}
+          </button>
+          <button onclick="prevCdTrack()" title="Previous" class="sketch-btn p-2" style="background: var(--card-alt);">
+            ${SKETCH_ICONS.prev}
+          </button>
+          <button onclick="toggleCdPlayPause()" aria-label="Play or Pause" class="sketch-btn px-4 py-2" style="background: var(--ink); color: var(--card);">
+            ${state.isPlaying ? SKETCH_ICONS.pause : SKETCH_ICONS.play}
+          </button>
+          <button onclick="nextCdTrack(false)" title="Next" class="sketch-btn p-2" style="background: var(--card-alt);">
+            ${SKETCH_ICONS.next}
+          </button>
+        </div>
+
+        <div class="space-y-1 pt-2 border-t-2 border-dashed max-h-36 overflow-y-auto scroll-thin" style="border-color: var(--ink-faint);">
+          ${(cd?.tracks || []).map((tr, idx) => `
+            <div class="flex items-center justify-between gap-2 px-2 py-1 rounded-lg text-xs ${idx === state.activeTrackIdx ? 'font-bold border' : 'opacity-80'}"
+              style="${idx === state.activeTrackIdx ? 'border-color: var(--ink); background: var(--card-alt);' : ''}">
+              <button onclick="playSpecificCdTrack(${idx})" class="truncate text-left flex-1">
+                ${idx + 1}. ${escapeHtml(tr.name)}
+              </button>
+              <button onclick="confirmDeleteTrack('${cd.id}', ${idx})" title="Delete Track" class="p-1 rounded border shrink-0" style="border-color: var(--ink);">
+                ${SKETCH_ICONS.trash}
+              </button>
+            </div>
+          `).join('')}
+        </div>
+      </div>
+    </div>
+
+    <div class="pt-5 pb-1">
+      <button onclick="openGetTracksModal()" class="sketch-btn w-full py-3 text-sm font-bold" style="background: var(--burst-yellow); color: #163769;">
+        +get tracks
+      </button>
+    </div>
+  `;
+}
+
+function formatSec(sec) {
+  const s = Math.max(0, Math.floor(sec));
+  const m = Math.floor(s / 60);
+  const rem = s % 60;
+  return `${m}:${String(rem).padStart(2, '0')}`;
+}
+
+function onCdDragStart(e, cdId) {
+  draggedCdId = cdId;
+  if (e.dataTransfer) e.dataTransfer.setData('text/plain', cdId);
+}
+
+function onCdDropToPlayer(e) {
+  e.preventDefault();
+  const id = draggedCdId || (e.dataTransfer ? e.dataTransfer.getData('text/plain') : '');
+  draggedCdId = null;
+  if (id) selectCd(id);
+}
+
+function selectCd(cdId) {
+  state.activeCdId = cdId;
+  state.activeTrackIdx = 0;
+  state.trackElapsedSec = 0;
+  state.isPlaying = true;
+  saveAppState();
+  startCdPlaybackEngine();
+  renderMusic();
+}
+
+function playSpecificCdTrack(idx) {
+  state.activeTrackIdx = idx;
+  state.trackElapsedSec = 0;
+  state.isPlaying = true;
+  saveAppState();
+  startCdPlaybackEngine();
+  renderMusic();
+}
+
+function toggleCdPlayPause() {
+  state.isPlaying = !state.isPlaying;
+  if (state.isPlaying) startCdPlaybackEngine();
+  else stopCdPlaybackEngine();
+  saveAppState();
+  renderMusic();
+}
+
+function toggleShuffle() {
+  state.shuffleOn = !state.shuffleOn;
+  saveAppState();
+  renderMusic();
+}
+
+function nextCdTrack(isAutoAdvance) {
+  const cd = state.cds.find((c) => c.id === state.activeCdId);
+  if (!cd || !cd.tracks.length) return;
+
+  if (state.shuffleOn && cd.tracks.length > 1) {
+    let nextIdx = Math.floor(Math.random() * cd.tracks.length);
+    if (nextIdx === state.activeTrackIdx) nextIdx = (state.activeTrackIdx + 1) % cd.tracks.length;
+    state.activeTrackIdx = nextIdx;
+  } else {
+    state.activeTrackIdx = (state.activeTrackIdx + 1) % cd.tracks.length;
+  }
+
+  state.trackElapsedSec = 0;
+  state.isPlaying = true;
+  saveAppState();
+  startCdPlaybackEngine();
+  renderMusic();
+  if (isAutoAdvance) showToast('Auto-playing next track');
+}
+
+function prevCdTrack() {
+  const cd = state.cds.find((c) => c.id === state.activeCdId);
+  if (!cd || !cd.tracks.length) return;
+  state.activeTrackIdx = (state.activeTrackIdx - 1 + cd.tracks.length) % cd.tracks.length;
+  state.trackElapsedSec = 0;
+  state.isPlaying = true;
+  saveAppState();
+  startCdPlaybackEngine();
+  renderMusic();
+}
+
+function scrubCdPointer(e) {
+  const bar = document.getElementById('cdScrubTrack');
+  const cd = state.cds.find((c) => c.id === state.activeCdId);
+  const tr = cd?.tracks?.[state.activeTrackIdx];
+  if (!bar || !tr) return;
+  const clientX = e.touches ? e.touches[0].clientX : e.clientX;
+  const rect = bar.getBoundingClientRect();
+  const ratio = Math.max(0, Math.min(1, (clientX - rect.left) / rect.width));
+  state.trackElapsedSec = Math.round(ratio * (tr.durationSec || 20));
+  if (cdAudioElement.src && cdAudioElement.duration) {
+    cdAudioElement.currentTime = ratio * cdAudioElement.duration;
+  }
+  renderMusic();
+}
+
+function startCdPlaybackEngine() {
+  stopCdPlaybackEngine();
+  const cd = state.cds.find((c) => c.id === state.activeCdId);
+  const tr = cd?.tracks?.[state.activeTrackIdx];
+  if (!tr) return;
+
+  if (tr.audioUrl) {
+    cdAudioElement.src = tr.audioUrl;
+    cdAudioElement.currentTime = state.trackElapsedSec || 0;
+    cdAudioElement.play().catch(() => {});
+    cdAudioElement.onended = () => nextCdTrack(true);
+  } else {
+    playBeep(tr.freq || 330);
+  }
+
+  cdTickInterval = setInterval(() => {
+    if (!state.isPlaying) return;
+    const currentCd = state.cds.find((c) => c.id === state.activeCdId);
+    const currentTr = currentCd?.tracks?.[state.activeTrackIdx];
+    const maxDur = cdAudioElement.src && cdAudioElement.duration ? cdAudioElement.duration : (currentTr?.durationSec || 20);
+
+    if (cdAudioElement.src && !cdAudioElement.paused) {
+      state.trackElapsedSec = cdAudioElement.currentTime;
+    } else {
+      state.trackElapsedSec = (state.trackElapsedSec || 0) + 1;
+    }
+
+    if (state.trackElapsedSec >= maxDur) {
+      nextCdTrack(true);
+      return;
+    }
+
+    if (state.activeApp === 'music') renderMusic();
+  }, 1000);
+}
+
+function stopCdPlaybackEngine() {
+  clearInterval(cdTickInterval);
+  cdAudioElement.pause();
+}
+
+function playBeep(freq) {
+  try {
+    if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+    const osc = audioCtx.createOscillator();
+    const gain = audioCtx.createGain();
+    osc.type = 'triangle';
+    osc.frequency.value = freq;
+    gain.gain.setValueAtTime(0.05, audioCtx.currentTime);
+    gain.gain.exponentialRampToValueAtTime(0.0008, audioCtx.currentTime + 0.35);
+    osc.connect(gain);
+    gain.connect(audioCtx.destination);
+    osc.start();
+    osc.stop(audioCtx.currentTime + 0.36);
+  } catch (e) {}
+}
+
+function confirmDeleteTrack(cdId, trackIdx) {
+  const cd = state.cds.find((c) => c.id === cdId);
+  const tr = cd?.tracks?.[trackIdx];
+  if (!cd || !tr) return;
+  doubleConfirmDelete(tr.name, () => {
+    cd.tracks.splice(trackIdx, 1);
+    if (state.activeTrackIdx >= cd.tracks.length) state.activeTrackIdx = 0;
+    saveAppState();
+    renderMusic();
+    showToast('Track deleted');
+  });
+}
+
+function confirmDeleteCd(cdId) {
+  const cd = state.cds.find((c) => c.id === cdId);
+  if (!cd) return;
+  doubleConfirmDelete(cd.name, () => {
+    state.cds = state.cds.filter((c) => c.id !== cdId);
+    if (!state.cds.length) {
+      state.cds.push({ id: 'cd-default', name: 'Empty CD', coverDataUrl: '', tracks: [] });
+    }
+    state.activeCdId = state.cds[0].id;
+    state.activeTrackIdx = 0;
+    saveAppState();
+    renderMusic();
+    showToast('CD deleted');
+  });
+}
+
+function openGetTracksModal() {
+  openModal(`
+    <div class="space-y-3">
+      <div class="flex items-center justify-between">
+        <h3 class="text-sm font-bold">+get tracks</h3>
+        <button onclick="closeModal()" class="text-xs font-bold">X</button>
+      </div>
+      <div>
+        <label class="block text-xs font-bold mb-1">Target CD</label>
+        <select id="targetCdSelect" onchange="toggleNewCdInputs()" class="w-full text-xs px-3 py-2 rounded-xl border-2 outline-none" style="background: var(--card-alt); border-color: var(--ink);">
+          <option value="__new__">+ New CD</option>
+          ${state.cds.map((c) => `<option value="${c.id}" ${c.id === state.activeCdId ? 'selected' : ''}>${escapeHtml(c.name)} (${c.tracks.length}/30)</option>`).join('')}
+        </select>
+      </div>
+      <div id="newCdExtra" class="space-y-2">
+        <div>
+          <label class="block text-xs font-bold mb-1">CD Name</label>
+          <input id="newCdTitle" type="text" placeholder="CD name..." class="w-full text-xs px-3 py-2 rounded-xl border-2 outline-none" style="background: var(--card-alt); border-color: var(--ink);">
+        </div>
+        <div>
+          <label class="block text-xs font-bold mb-1">CD Cover Image (Optional)</label>
+          <input id="newCdCover" type="file" accept="image/*" class="w-full text-xs">
+        </div>
+      </div>
+      <div>
+        <label class="block text-xs font-bold mb-1">Track Name</label>
+        <input id="newTrackTitle" type="text" placeholder="Track name..." class="w-full text-xs px-3 py-2 rounded-xl border-2 outline-none" style="background: var(--card-alt); border-color: var(--ink);">
+      </div>
+      <div>
+        <label class="block text-xs font-bold mb-1">Audio File (.mp3, .wav, .ogg, .m4a)</label>
+        <input id="newTrackAudio" type="file" accept="audio/*" class="w-full text-xs">
+      </div>
+      <button onclick="submitGetTrack()" class="sketch-btn w-full py-2.5 text-xs font-bold" style="background: var(--ink); color: var(--card);">Save Track</button>
+    </div>
+  `);
+  toggleNewCdInputs();
+}
+
+function toggleNewCdInputs() {
+  const v = document.getElementById('targetCdSelect')?.value;
+  const el = document.getElementById('newCdExtra');
+  if (el) el.style.display = v === '__new__' ? 'block' : 'none';
+}
+
+async function submitGetTrack() {
+  const sel = document.getElementById('targetCdSelect').value;
+  const trackName = (document.getElementById('newTrackTitle').value || '').trim() || 'Untitled Track';
+  const audioFile = document.getElementById('newTrackAudio').files[0];
+  const audioUrl = audioFile ? URL.createObjectURL(audioFile) : '';
+
+  const trackObj = {
+    id: 'tr-' + Date.now(),
+    name: trackName,
+    durationSec: 22,
+    freq: 260 + Math.floor(Math.random() * 140),
+    audioUrl
+  };
+
+  if (sel === '__new__') {
+    const cdName = (document.getElementById('newCdTitle').value || '').trim() || `CD ${state.cds.length + 1}`;
+    const coverFile = document.getElementById('newCdCover').files[0];
+    const coverDataUrl = coverFile ? await readFileAsDataUrl(coverFile) : '';
+    const newCd = { id: 'cd-' + Date.now(), name: cdName, coverDataUrl, tracks: [trackObj] };
+    state.cds.push(newCd);
+    state.activeCdId = newCd.id;
+  } else {
+    const cd = state.cds.find((c) => c.id === sel);
+    if (!cd) return;
+    if (cd.tracks.length >= 30) {
+      showToast('Limit of 30 tracks per CD reached');
+      return;
+    }
+    cd.tracks.push(trackObj);
+    state.activeCdId = cd.id;
+  }
+
+  saveAppState();
+  closeModal();
+  renderMusic();
+  showToast(`Added "${trackName}"`);
+}
+
+/* ============================================================================
+   APP 4: PEOPLE & MESSAGES
+   - Grey default user avatars ONLY (appearance customizer removed)
+   - Strict unique username validation (tells user if username is already used)
+   - Exact unique username search only (no suggestions)
+   - Hold mic icon -> shows live animated vertical-line soundwave recording bar
+   - Camera button in chat -> opens live device camera for un-mirrored instant photo & video capture
+   - Photo icon right next to camera icon -> sends photos & videos from camera roll
+   ============================================================================ */
+function renderGreyUserAvatar(sizeClass = 'w-11 h-11') {
+  return `
+    <div class="${sizeClass} rounded-full border-2 flex items-center justify-center shrink-0" style="background: #cbd5e1; border-color: var(--ink);">
+      <svg viewBox="0 0 44 44" class="w-4/5 h-4/5">
+        <circle cx="22" cy="17" r="7.5" fill="#94a3b8"/>
+        <path d="M10 38 C10 28, 34 28, 34 38" fill="#94a3b8"/>
+      </svg>
+    </div>
+  `;
+}
+
+function renderVoiceWaveformSvg(animated = false) {
+  const heights = [6, 16, 11, 8, 22, 10, 18, 12, 6, 17, 11, 8, 22, 11, 17, 12, 8];
+  return `
+    <svg viewBox="0 0 ${heights.length * 6} 26" class="h-5 w-auto">
+      ${heights.map((h, i) => {
+        const y = (26 - h) / 2;
+        const delay = (i * 0.06).toFixed(2);
+        return `<rect x="${i * 6 + 1.5}" y="${y}" width="3" height="${h}" rx="1.5" fill="currentColor" class="${animated ? 'wave-bar' : ''}" style="animation-delay: ${delay}s;"/>`;
+      }).join('')}
+    </svg>
+  `;
+}
+
+function renderPeople() {
+  const body = document.getElementById('peopleBody');
+  const logoutBtn = document.getElementById('btnLogoutPeople');
+
+  if (!state.signedInUser) {
+    logoutBtn.classList.add('hidden');
+    body.innerHTML = `
+      <div class="anim-pop sketch-frame p-4 space-y-3" style="background: var(--card);">
+        <h2 class="text-base font-bold">PocketOS Sign In</h2>
+        <p class="text-xs opacity-75">Sign in or create an account with a unique username and password.</p>
+        <div>
+          <label class="block text-xs font-bold mb-1">Unique Username</label>
+          <input id="authUsername" type="text" placeholder="your.username" class="w-full text-xs px-3 py-2 rounded-xl border-2 outline-none" style="background: var(--card-alt); border-color: var(--ink);">
+        </div>
+        <div>
+          <label class="block text-xs font-bold mb-1">Password</label>
+          <input id="authPassword" type="password" placeholder="Password" class="w-full text-xs px-3 py-2 rounded-xl border-2 outline-none" style="background: var(--card-alt); border-color: var(--ink);">
+        </div>
+        <div id="authFeedback" class="text-xs font-bold" style="color: var(--coral-warm);"></div>
+        <div class="flex gap-2 pt-1">
+          <button onclick="loginExistingAccount()" class="sketch-btn flex-1 py-2 text-xs font-bold" style="background: var(--ink); color: var(--card);">Sign In</button>
+          <button onclick="registerNewAccount()" class="sketch-btn flex-1 py-2 text-xs font-bold" style="background: var(--burst-yellow); color: #163769;">Create Account</button>
+        </div>
+      </div>
+    `;
+    return;
+  }
+
+  logoutBtn.classList.remove('hidden');
+
+  if (state.activeChatPeer) {
+    const peer = state.activeChatPeer;
+    const msgs = state.chats[peer] || [];
+    body.innerHTML = `
+      <div class="anim-pop flex flex-col h-full relative">
+        <div class="flex items-center justify-between pb-2 mb-2 border-b-2 border-dashed" style="border-color: var(--ink-faint);">
+          <button onclick="closePeerChat()" class="sketch-btn px-2.5 py-1 text-xs font-bold" style="background: var(--card);">‹ People</button>
+          <div class="flex items-center gap-1.5">
+            ${renderGreyUserAvatar('w-6 h-6')}
+            <span class="text-sm font-bold">@${escapeHtml(peer)}</span>
+          </div>
+          <span class="text-[11px] opacity-70">Connected</span>
+        </div>
+
+        <div id="peerMsgList" class="flex-1 overflow-y-auto scroll-thin space-y-2 pr-1">
+          ${msgs.map((m) => {
+            const mine = m.sender === state.signedInUser.username;
+            return `
+              <div class="flex flex-col ${mine ? 'items-end' : 'items-start'}">
+                <div class="max-w-[82%] rounded-2xl px-3 py-2 border-2 text-xs ${mine ? 'ink-hatch' : ''}" style="background: var(--card); border-color: var(--ink);">
+                  ${m.type === 'text' ? `<p class="text-sm">${escapeHtml(m.text)}</p>` : ''}
+                  ${m.type === 'photo' ? `<img src="${m.url}" alt="Photo" class="rounded-xl max-h-44 object-cover">` : ''}
+                  ${m.type === 'video' ? `<video src="${m.url}" controls playsinline class="rounded-xl max-h-44"></video>` : ''}
+                  ${m.type === 'voice' ? `
+                    <button onclick="playBeep(350)" class="flex items-center gap-2 font-bold">
+                      ${SKETCH_ICONS.play}
+                      ${renderVoiceWaveformSvg(false)}
+                      <span>${escapeHtml(m.dur || '0:03')}</span>
+                    </button>
+                  ` : ''}
+                </div>
+                <span class="text-[10px] opacity-60 mt-0.5">${m.time}</span>
+              </div>
+            `;
+          }).join('')}
+        </div>
+
+        <!-- Live Soundwave Recording Bar (shown while holding mic button) -->
+        <div id="voiceRecordingBar" class="hidden mt-2 px-3 py-2 rounded-2xl border-2 flex items-center justify-between gap-2" style="background: var(--burst-yellow); color: #163769; border-color: var(--ink);">
+          <span class="text-xs font-bold">Recording...</span>
+          ${renderVoiceWaveformSvg(true)}
+          <span id="voiceRecSecLabel" class="text-xs font-bold">0:01</span>
+        </div>
+
+        <!-- Chat Input Bar: Mic (hold) + Camera (live) + Photo (camera roll) + Text + Send -->
+        <div class="pt-2.5 mt-2 border-t-2 border-dashed flex items-center gap-1.5" style="border-color: var(--ink-faint);">
+          <button
+            onmousedown="startLongPressVoice(event)"
+            onmouseup="endLongPressVoice()"
+            onmouseleave="cancelLongPressVoice()"
+            ontouchstart="startLongPressVoice(event)"
+            ontouchend="endLongPressVoice()"
+            title="Hold to record voice memo"
+            class="sketch-btn p-2 shrink-0 select-none" style="background: var(--card);">
+            ${SKETCH_ICONS.mic}
+          </button>
+
+          <button onclick="openChatLiveCamera()" title="Open camera for instant photo or video" class="sketch-btn p-2 shrink-0" style="background: var(--card);">
+            ${SKETCH_ICONS.cam}
+          </button>
+
+          <label title="Send photo or video from camera roll" class="sketch-btn p-2 shrink-0 cursor-pointer flex items-center justify-center" style="background: var(--card);">
+            ${SKETCH_ICONS.photos}
+            <input type="file" accept="image/*,video/*" onchange="sendFromCameraRoll(event)" class="hidden">
+          </label>
+
+          <input id="peerMsgInput" type="text" placeholder="Message..." class="flex-1 min-w-0 text-xs px-2.5 py-1.5 rounded-xl border-2 outline-none" style="background: var(--card); border-color: var(--ink);">
+          <button onclick="sendPeerText()" class="sketch-btn px-2.5 py-1.5 text-xs font-bold shrink-0" style="background: var(--ink); color: var(--card);">Send</button>
+        </div>
+      </div>
+    `;
+    const list = document.getElementById('peerMsgList');
+    if (list) list.scrollTop = list.scrollHeight;
+    return;
+  }
+
+  body.innerHTML = `
+    <div class="anim-pop space-y-3.5">
+      <div class="sketch-frame p-3 flex items-center gap-3" style="background: var(--card);">
+        ${renderGreyUserAvatar('w-11 h-11')}
+        <div class="min-w-0">
+          <div class="text-sm font-bold truncate">@${escapeHtml(state.signedInUser.username)}</div>
+          <div class="text-[11px] opacity-75">Connections: ${state.connections.length}</div>
+        </div>
+      </div>
+
+      <div class="sketch-frame p-3 space-y-2" style="background: var(--card);">
+        <div class="text-xs font-bold">Exact Username Search</div>
+        <div class="flex gap-1.5">
+          <input id="exactSearchField" type="text" autocomplete="off" placeholder="Exact username (e.g. noor.reads)" class="flex-1 text-xs px-3 py-1.5 rounded-xl border-2 outline-none" style="background: var(--card-alt); border-color: var(--ink);">
+          <button onclick="runExactUsernameSearch()" class="sketch-btn px-3 py-1.5 text-xs font-bold" style="background: var(--ink); color: var(--card);">Search</button>
+        </div>
+        <div id="exactSearchOut"></div>
+      </div>
+
+      ${state.incomingRequests.length ? `
+        <div class="sketch-frame p-3 space-y-2" style="background: var(--card);">
+          <div class="text-xs font-bold">Requests</div>
+          ${state.incomingRequests.map((u) => `
+            <div class="flex items-center justify-between p-2 rounded-xl border" style="background: var(--card-alt); border-color: var(--ink);">
+              <div class="flex items-center gap-2">
+                ${renderGreyUserAvatar('w-8 h-8')}
+                <span class="text-xs font-bold">@${escapeHtml(u)}</span>
+              </div>
+              <div class="flex gap-1.5">
+                <button onclick="handleReq('${u}', true)" class="sketch-btn px-2.5 py-0.5 text-xs font-bold" style="background: var(--ink); color: var(--card);">Accept</button>
+                <button onclick="handleReq('${u}', false)" class="sketch-btn px-2.5 py-0.5 text-xs font-bold" style="background: var(--card);">Deny</button>
+              </div>
+            </div>
+          `).join('')}
+        </div>
+      ` : ''}
+
+      <div class="sketch-frame p-3 space-y-2" style="background: var(--card);">
+        <div class="text-xs font-bold">Connected</div>
+        ${state.connections.map((u) => `
+          <button onclick="openPeerChat('${u}')" class="w-full flex items-center justify-between p-2 rounded-xl border-2 text-left" style="background: var(--card-alt); border-color: var(--ink);">
+            <div class="flex items-center gap-2">
+              ${renderGreyUserAvatar('w-9 h-9')}
+              <span class="text-xs font-bold">@${escapeHtml(u)}</span>
+            </div>
+            <span class="text-xs font-bold">Chat ›</span>
+          </button>
+        `).join('')}
+      </div>
+    </div>
+  `;
+}
+
+function loginExistingAccount() {
+  const u = (document.getElementById('authUsername').value || '').trim().toLowerCase();
+  const p = document.getElementById('authPassword').value || '';
+  const fb = document.getElementById('authFeedback');
+  const found = accountsDb.find((a) => a.username === u && a.password === p);
+  if (!found) {
+    if (fb) fb.textContent = 'Invalid username or password.';
+    showToast('Invalid username or password');
+    return;
+  }
+  state.signedInUser = { username: found.username };
+  saveAppState();
+  renderPeople();
+}
+
+function registerNewAccount() {
+  const u = (document.getElementById('authUsername').value || '').trim().toLowerCase().replace(/\s+/g, '.');
+  const p = document.getElementById('authPassword').value || '';
+  const fb = document.getElementById('authFeedback');
+  if (!u || !p) {
+    if (fb) fb.textContent = 'Please enter both a username and a password.';
+    return;
+  }
+  if (accountsDb.some((a) => a.username.toLowerCase() === u)) {
+    if (fb) fb.textContent = `The username "@${u}" is already used. Please choose another unique username.`;
+    showToast(`Username "@${u}" is already used`);
+    return;
+  }
+  accountsDb.push({ username: u, password: p });
+  saveAccountsDb();
+  state.signedInUser = { username: u };
+  saveAppState();
+  renderPeople();
+  showToast(`Account @${u} created`);
+}
+
+function logoutAccount() {
+  state.signedInUser = null;
+  state.activeChatPeer = null;
+  saveAppState();
+  renderPeople();
+}
+
+function runExactUsernameSearch() {
+  const q = (document.getElementById('exactSearchField').value || '').trim().toLowerCase();
+  const out = document.getElementById('exactSearchOut');
+  if (!q) {
+    out.innerHTML = '';
+    return;
+  }
+  const found = accountsDb.find((a) => a.username.toLowerCase() === q && a.username !== state.signedInUser.username);
+  if (!found) {
+    out.innerHTML = `<div class="mt-2 text-xs opacity-75">No user found with exact username "${escapeHtml(q)}".</div>`;
+    return;
+  }
+  const isConn = state.connections.includes(found.username);
+  const isSent = state.sentRequests.includes(found.username);
+  out.innerHTML = `
+    <div class="mt-2 p-2 rounded-xl border-2 flex items-center justify-between" style="background: var(--card-alt); border-color: var(--ink);">
+      <div class="flex items-center gap-2">
+        ${renderGreyUserAvatar('w-9 h-9')}
+        <span class="text-xs font-bold">@${escapeHtml(found.username)}</span>
+      </div>
+      ${isConn
+        ? `<button onclick="openPeerChat('${found.username}')" class="sketch-btn px-2.5 py-1 text-xs font-bold" style="background: var(--ink); color: var(--card);">Message</button>`
+        : isSent
+          ? `<span class="text-xs opacity-70 font-bold">Sent</span>`
+          : `<button onclick="sendConnectReq('${found.username}')" class="sketch-btn px-2.5 py-1 text-xs font-bold" style="background: var(--burst-yellow); color: #163769;">Connect</button>`
+      }
+    </div>
+  `;
+}
+
+function sendConnectReq(u) {
+  if (!state.sentRequests.includes(u)) state.sentRequests.push(u);
+  saveAppState();
+  runExactUsernameSearch();
+  showToast(`Request sent to @${u}`);
+}
+
+function handleReq(u, accept) {
+  state.incomingRequests = state.incomingRequests.filter((x) => x !== u);
+  if (accept && !state.connections.includes(u)) state.connections.push(u);
+  saveAppState();
+  renderPeople();
+}
+
+function openPeerChat(u) {
+  state.activeChatPeer = u;
+  renderPeople();
+}
+
+function closePeerChat() {
+  state.activeChatPeer = null;
+  renderPeople();
+}
+
+function sendPeerText() {
+  const inp = document.getElementById('peerMsgInput');
+  const txt = (inp?.value || '').trim();
+  const peer = state.activeChatPeer;
+  if (!txt || !peer) return;
+  if (!state.chats[peer]) state.chats[peer] = [];
+  state.chats[peer].push({ id: 'm-' + Date.now(), sender: state.signedInUser.username, type: 'text', text: txt, time: nowLabel() });
+  saveAppState();
+  renderPeople();
+}
+
+/* Long-press Mic with Live Animated Soundwave Bar */
+let longPressStartTs = 0;
+let longPressActive = false;
+let voiceRecTicker = null;
+
+function startLongPressVoice(e) {
+  if (e && e.cancelable) e.preventDefault();
+  longPressStartTs = Date.now();
+  longPressActive = true;
+  const bar = document.getElementById('voiceRecordingBar');
+  const secLbl = document.getElementById('voiceRecSecLabel');
+  if (bar) bar.classList.remove('hidden');
+  if (secLbl) secLbl.textContent = '0:01';
+
+  clearInterval(voiceRecTicker);
+  voiceRecTicker = setInterval(() => {
+    const s = Math.max(1, Math.floor((Date.now() - longPressStartTs) / 1000));
+    if (secLbl) secLbl.textContent = `0:${String(s).padStart(2, '0')}`;
+  }, 300);
+}
+
+function endLongPressVoice() {
+  if (!longPressActive) return;
+  longPressActive = false;
+  clearInterval(voiceRecTicker);
+  const bar = document.getElementById('voiceRecordingBar');
+  if (bar) bar.classList.add('hidden');
+
+  const secs = Math.max(1, Math.round((Date.now() - longPressStartTs) / 1000));
+  const peer = state.activeChatPeer;
+  if (!peer) return;
+  if (!state.chats[peer]) state.chats[peer] = [];
+  state.chats[peer].push({
+    id: 'vm-' + Date.now(),
+    sender: state.signedInUser.username,
+    type: 'voice',
+    dur: `0:${String(Math.min(59, secs)).padStart(2, '0')}`,
+    time: nowLabel()
+  });
+  playBeep(370);
+  saveAppState();
+  renderPeople();
+}
+
+function cancelLongPressVoice() {
+  if (!longPressActive) return;
+  longPressActive = false;
+  clearInterval(voiceRecTicker);
+  const bar = document.getElementById('voiceRecordingBar');
+  if (bar) bar.classList.add('hidden');
+}
+
+/* Live Camera Access in Chat (Un-mirrored Selfie Photo & Instant Video) */
+let chatCamStream = null;
+let chatCamFacing = 'user';
+let chatCamRec = null;
+let chatCamChunks = [];
+let chatCamRecording = false;
+
+async function openChatLiveCamera() {
+  openModal(`
+    <div class="space-y-3">
+      <div class="flex items-center justify-between">
+        <h3 class="text-sm font-bold">Instant Chat Camera</h3>
+        <button onclick="closeModal()" class="text-xs font-bold">X</button>
+      </div>
+      <div class="rounded-2xl border-2 overflow-hidden bg-zinc-900 aspect-[4/3] relative" style="border-color: var(--ink);">
+        <video id="chatLiveVideo" autoplay playsinline muted class="w-full h-full object-cover"></video>
+        <div id="chatVidRecPill" class="hidden absolute top-2 right-2 px-2 py-0.5 rounded bg-rose-600 text-white text-[10px] font-bold">REC</div>
+      </div>
+      <div class="flex items-center justify-between gap-2">
+        <button onclick="flipChatCamera()" class="sketch-btn px-2.5 py-1.5 text-xs font-bold flex items-center gap-1" style="background: var(--card-alt);">
+          ${SKETCH_ICONS.flip}<span>Flip</span>
+        </button>
+        <button onclick="snapUnmirroredChatPhoto()" class="sketch-btn flex-1 py-2 text-xs font-bold" style="background: var(--burst-yellow); color: #163769;">
+          Send Photo
+        </button>
+        <button onclick="toggleChatVideoRecord()" id="btnChatVidRec" class="sketch-btn flex-1 py-2 text-xs font-bold" style="background: var(--coral-warm); color: #ffffff;">
+          Record Video
+        </button>
+      </div>
+    </div>
+  `);
+  await initChatCamStream();
+}
+
+async function initChatCamStream() {
+  stopChatCamStream();
+  const videoEl = document.getElementById('chatLiveVideo');
+  if (!videoEl) return;
+  try {
+    chatCamStream = await navigator.mediaDevices.getUserMedia({
+      video: { facingMode: chatCamFacing },
+      audio: true
+    });
+    videoEl.srcObject = chatCamStream;
+    await videoEl.play();
+  } catch (err) {
+    showToast('Camera permission unavailable');
+  }
+}
+
+function stopChatCamStream() {
+  chatCamRecording = false;
+  if (chatCamStream) {
+    chatCamStream.getTracks().forEach((t) => t.stop());
+    chatCamStream = null;
+  }
+}
+
+async function flipChatCamera() {
+  chatCamFacing = chatCamFacing === 'user' ? 'environment' : 'user';
+  await initChatCamStream();
+}
+
+function snapUnmirroredChatPhoto() {
+  const peer = state.activeChatPeer;
+  if (!peer) return;
+  const videoEl = document.getElementById('chatLiveVideo');
+  const c = document.createElement('canvas');
+  c.width = videoEl && videoEl.videoWidth ? videoEl.videoWidth : 320;
+  c.height = videoEl && videoEl.videoHeight ? videoEl.videoHeight : 240;
+  const ctx = c.getContext('2d');
+
+  // Un-mirrored orientation (not horizontally flipped, looks like a screenshot)
+  if (chatCamStream && videoEl && videoEl.readyState >= 2) {
+    ctx.drawImage(videoEl, 0, 0, c.width, c.height);
+  } else {
+    ctx.fillStyle = '#f7cf3b';
+    ctx.fillRect(0, 0, c.width, c.height);
+    ctx.fillStyle = '#163769';
+    ctx.font = 'bold 16px sans-serif';
+    ctx.fillText('Instant Photo', 24, 120);
+  }
+
+  const url = c.toDataURL('image/jpeg', 0.86);
+  if (!state.chats[peer]) state.chats[peer] = [];
+  state.chats[peer].push({ id: 'cp-' + Date.now(), sender: state.signedInUser.username, type: 'photo', url, time: nowLabel() });
+  saveAppState();
+  closeModal();
+  renderPeople();
+  showToast('Instant photo sent');
+}
+
+function toggleChatVideoRecord() {
+  const peer = state.activeChatPeer;
+  if (!peer) return;
+  const btn = document.getElementById('btnChatVidRec');
+  const pill = document.getElementById('chatVidRecPill');
+
+  if (!chatCamRecording) {
+    if (!chatCamStream) {
+      showToast('Camera stream not active');
+      return;
+    }
+    chatCamRecording = true;
+    chatCamChunks = [];
+    if (pill) pill.classList.remove('hidden');
+    if (btn) btn.textContent = 'Stop & Send';
+    try {
+      const mime = MediaRecorder.isTypeSupported('video/webm;codecs=vp8') ? 'video/webm;codecs=vp8' : 'video/webm';
+      chatCamRec = new MediaRecorder(chatCamStream, { mimeType: mime });
+      chatCamRec.ondataavailable = (ev) => {
+        if (ev.data && ev.data.size > 0) chatCamChunks.push(ev.data);
+      };
+      chatCamRec.onstop = () => {
+        const blob = new Blob(chatCamChunks, { type: 'video/webm' });
+        const url = URL.createObjectURL(blob);
+        if (!state.chats[peer]) state.chats[peer] = [];
+        state.chats[peer].push({ id: 'cv-' + Date.now(), sender: state.signedInUser.username, type: 'video', url, time: nowLabel() });
+        saveAppState();
+        closeModal();
+        renderPeople();
+        showToast('Instant video sent');
+      };
+      chatCamRec.start();
+    } catch (e) {
+      chatCamRecording = false;
+      showToast('Video recording unsupported');
+    }
+  } else {
+    chatCamRecording = false;
+    if (chatCamRec && chatCamRec.state !== 'inactive') chatCamRec.stop();
+  }
+}
+
+/* Send Photos & Videos from Camera Roll */
+async function sendFromCameraRoll(event) {
+  const file = event.target.files?.[0];
+  const peer = state.activeChatPeer;
+  if (!file || !peer) return;
+  if (!state.chats[peer]) state.chats[peer] = [];
+
+  if (file.type.startsWith('video/')) {
+    const url = URL.createObjectURL(file);
+    state.chats[peer].push({ id: 'rv-' + Date.now(), sender: state.signedInUser.username, type: 'video', url, time: nowLabel() });
+    showToast('Video sent from camera roll');
+  } else {
+    const url = await readFileAsDataUrl(file);
+    state.chats[peer].push({ id: 'rp-' + Date.now(), sender: state.signedInUser.username, type: 'photo', url, time: nowLabel() });
+    showToast('Photo sent from camera roll');
+  }
+
+  saveAppState();
+  renderPeople();
+}
+
+/* ============================================================================
+   APP 5: LUNAR RESEARCH STATION
+   ============================================================================ */
+function renderResearch() {
+  const body = document.getElementById('researchBody');
+  const folder = state.researchFolders.find((f) => f.id === state.activeResearchFolderId) || state.researchFolders[0];
+  const chat = folder?.chats?.find((c) => c.id === state.activeResearchChatId);
+
+  if (chat) {
+    body.innerHTML = `
+      <div class="anim-pop flex flex-col h-full">
+        <div class="flex items-center justify-between pb-2 mb-2 border-b-2 border-dashed gap-1" style="border-color: var(--ink-faint);">
+          <button onclick="closeResearchChat()" class="sketch-btn px-2 py-1 text-xs font-bold" style="background: var(--card);">‹ Folders</button>
+          <span class="text-xs font-bold truncate">${escapeHtml(chat.name)}</span>
+          <select onchange="moveResearchChatToFolder('${chat.id}', this.value)" title="Move chat to folder" class="text-[11px] font-bold px-1.5 py-1 rounded-lg border-2 outline-none" style="background: var(--card); border-color: var(--ink);">
+            <option value="">Move to...</option>
+            ${state.researchFolders.map((f) => `<option value="${f.id}">${escapeHtml(f.name)}</option>`).join('')}
+          </select>
+        </div>
+
+        <div id="stationMsgs" class="flex-1 overflow-y-auto scroll-thin space-y-2 pr-1">
+          ${chat.messages.map((m) => `
+            <div class="p-2.5 rounded-2xl border-2 text-xs ${m.role === 'user' ? 'ml-6' : 'mr-4 ink-hatch'}" style="background: var(--card); border-color: var(--ink);">
+              <div class="text-[10px] font-bold opacity-65 mb-0.5">${m.role === 'user' ? 'YOU' : 'STATION'}</div>
+              <p class="text-sm leading-snug">${escapeHtml(m.text)}</p>
+            </div>
+          `).join('')}
+          ${state.researchTyping ? `
+            <div class="p-2.5 rounded-2xl border-2 text-xs mr-4 ink-hatch animate-pulse" style="background: var(--card); border-color: var(--ink);">
+              typing...
+            </div>
+          ` : ''}
+        </div>
+
+        <div class="pt-2.5 mt-2 border-t-2 border-dashed flex gap-1.5" style="border-color: var(--ink-faint);">
+          <input id="stationPromptInput" type="text" placeholder="Ask a question..." class="flex-1 text-xs px-3 py-1.5 rounded-xl border-2 outline-none" style="background: var(--card); border-color: var(--ink);">
+          <button onclick="sendStationQuestion()" class="sketch-btn px-3 py-1.5 text-xs font-bold" style="background: var(--ink); color: var(--card);">Ask</button>
+        </div>
+      </div>
+    `;
+    const list = document.getElementById('stationMsgs');
+    if (list) list.scrollTop = list.scrollHeight;
+    return;
+  }
+
+  body.innerHTML = `
+    <div class="anim-pop space-y-3.5">
+      <div class="sketch-frame p-3 flex items-center gap-3 ink-hatch" style="background: var(--card);">
+        <svg viewBox="0 0 64 52" class="w-14 h-12 shrink-0 stroke-current fill-none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M4 45 Q32 36 60 45" stroke-width="2.3"/>
+          <path d="M32 7 L43 31 L21 31 Z" fill="#f7cf3b" fill-opacity="0.5"/>
+          <circle cx="32" cy="21" r="3.8"/>
+          <line x1="23" y1="31" x2="17" y2="42"/>
+          <line x1="41" y1="31" x2="47" y2="42"/>
+        </svg>
+        <div class="text-xs">
+          <div class="font-bold">Stranded Moon Research Station</div>
+          <div class="opacity-75">Direct answers only. No extra details or follow-up prompts.</div>
+        </div>
+      </div>
+
+      <div class="flex items-center justify-between">
+        <span class="text-xs font-bold">Folders</span>
+        <div class="flex gap-1.5">
+          <button onclick="addTopicFolder()" class="sketch-btn px-2 py-1 text-[11px] font-bold" style="background: var(--card);">+ Folder</button>
+          <button onclick="addSubChatInFolder()" class="sketch-btn px-2 py-1 text-[11px] font-bold" style="background: var(--burst-yellow); color: #163769;">+ Chat</button>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-2 gap-2">
+        ${state.researchFolders.map((f) => `
+          <button onclick="selectResearchFolder('${f.id}')" class="sketch-btn p-2.5 text-left ${f.id === folder?.id ? 'ink-hatch' : ''}" style="background: var(--card);">
+            <div class="text-xs font-bold flex items-center gap-1.5 truncate">${SKETCH_ICONS.folder}<span>${escapeHtml(f.name)}</span></div>
+            <div class="text-[10px] opacity-70 mt-0.5">${f.chats.length} chat${f.chats.length === 1 ? '' : 's'}</div>
+          </button>
+        `).join('')}
+      </div>
+
+      <div class="sketch-frame p-3 space-y-2" style="background: var(--card);">
+        <div class="text-xs font-bold">Chats in "${escapeHtml(folder?.name || 'all chats')}"</div>
+        ${(folder?.chats || []).length === 0 ? `<div class="text-xs opacity-70">No chats here yet.</div>` : ''}
+        ${(folder?.chats || []).map((c) => `
+          <button onclick="openResearchChat('${c.id}')" class="w-full p-2 rounded-xl border-2 flex items-center justify-between text-left" style="background: var(--card-alt); border-color: var(--ink);">
+            <span class="text-xs font-bold truncate">${escapeHtml(c.name)}</span>
+            <span class="text-[11px] opacity-75">Open ›</span>
+          </button>
+        `).join('')}
+      </div>
+    </div>
+  `;
+}
+
+function selectResearchFolder(id) {
+  state.activeResearchFolderId = id;
+  state.activeResearchChatId = null;
+  renderResearch();
+}
+
+function addTopicFolder() {
+  openModal(`
+    <div class="space-y-3">
+      <h3 class="text-sm font-bold">New Folder</h3>
+      <input id="newFldName" type="text" maxlength="20" placeholder="Short folder name..." class="w-full text-xs px-3 py-2 rounded-xl border-2 outline-none" style="background: var(--card-alt); border-color: var(--ink);">
+      <button onclick="confirmAddTopicFolder()" class="sketch-btn w-full py-2 text-xs font-bold" style="background: var(--ink); color: var(--card);">Create</button>
+    </div>
+  `);
+}
+
+function confirmAddTopicFolder() {
+  const name = (document.getElementById('newFldName').value || '').trim().slice(0, 20);
+  if (!name) return;
+  const nf = { id: 'fld-' + Date.now(), name, isAllChats: false, chats: [] };
+  state.researchFolders.push(nf);
+  state.activeResearchFolderId = nf.id;
+  saveAppState();
+  closeModal();
+  renderResearch();
+}
+
+function addSubChatInFolder() {
+  const folder = state.researchFolders.find((f) => f.id === state.activeResearchFolderId) || state.researchFolders[0];
+  if (!folder) return;
+  const ch = { id: 'rc-' + Date.now(), name: `Chat ${folder.chats.length + 1}`, messages: [] };
+  folder.chats.push(ch);
+  state.activeResearchChatId = ch.id;
+  saveAppState();
+  renderResearch();
+}
+
+function openResearchChat(chatId) {
+  state.activeResearchChatId = chatId;
+  renderResearch();
+}
+
+function closeResearchChat() {
+  state.activeResearchChatId = null;
+  renderResearch();
+}
+
+function moveResearchChatToFolder(chatId, destFolderId) {
+  if (!destFolderId || destFolderId === state.activeResearchFolderId) return;
+  const srcFolder = state.researchFolders.find((f) => f.id === state.activeResearchFolderId);
+  const dstFolder = state.researchFolders.find((f) => f.id === destFolderId);
+  if (!srcFolder || !dstFolder) return;
+
+  const idx = srcFolder.chats.findIndex((c) => c.id === chatId);
+  if (idx === -1) return;
+  const [movedChat] = srcFolder.chats.splice(idx, 1);
+  dstFolder.chats.push(movedChat);
+  state.activeResearchFolderId = dstFolder.id;
+  saveAppState();
+  renderResearch();
+  showToast(`Moved to "${dstFolder.name}"`);
+}
+
+async function sendStationQuestion() {
+  const inp = document.getElementById('stationPromptInput');
+  const q = (inp?.value || '').trim();
+  if (!q) return;
+
+  const folder = state.researchFolders.find((f) => f.id === state.activeResearchFolderId) || state.researchFolders[0];
+  const chat = folder?.chats?.find((c) => c.id === state.activeResearchChatId);
+  if (!chat) return;
+
+  chat.messages.push({ role: 'user', text: q });
+  if (chat.messages.length === 1 && chat.name.startsWith('Chat ')) {
+    chat.name = q.split(' ').slice(0, 3).join(' ').slice(0, 18);
+  }
+  state.researchTyping = true;
+  renderResearch();
+
+  const reply = await fetchStrictStationAnswer(q);
+  state.researchTyping = false;
+  chat.messages.push({ role: 'bot', text: reply });
+  saveAppState();
+  renderResearch();
+}
+
+async function fetchStrictStationAnswer(question) {
+  const apiKey = "";
+  const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent?key=${apiKey}`;
+  const payload = {
+    contents: [{ parts: [{ text: question }] }],
+    systemInstruction: {
+      parts: [{
+        text: "Answer ONLY the exact question asked in 1-2 short factual sentences. Do not add extra unrequested details, do not greet, and do not ask follow-up questions."
+      }]
+    }
+  };
+
+  for (let i = 0; i < 2; i++) {
+    try {
+      const res = await fetch(url, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload)
+      });
+      if (!res.ok) throw new Error('Network');
+      const data = await res.json();
+      const out = data.candidates?.[0]?.content?.parts?.[0]?.text;
+      if (out) return out.trim();
+    } catch (e) {
+      await new Promise((r) => setTimeout(r, 700));
+    }
+  }
+  return "Station relay offline.";
+}
+
+/* ============================================================================
+   APP 6: MAPS (SIMPLIFIED GOOGLE MAPS + ZOOM + BLUE DOT + LONG-PRESS SAVE)
+   - No start point, no end point, no route planning
+   - Shows Google Maps standard mode with zoom controls, current location blue dot,
+     and long-press on the map to save & name favorite places
+   ============================================================================ */
+let mapLongPressTimer = null;
+
+function renderMaps() {
+  const body = document.getElementById('mapsBody');
+  const q = state.mapSearchQuery
+    ? encodeURIComponent(state.mapSearchQuery)
+    : `${state.mapCenterLat},${state.mapCenterLng}`;
+
+  const gmapsSrc = `https://maps.google.com/maps?q=${q}&t=m&z=${state.mapZoom}&output=embed`;
+
+  body.innerHTML = `
+    <div class="anim-pop space-y-3">
+      <!-- Search Bar + Zoom In/Out Controls -->
+      <div class="flex gap-1.5">
+        <input id="mapSearchField" type="text" value="${escapeHtml(state.mapSearchQuery)}" placeholder="Search place on Google Maps..." class="flex-1 text-xs px-3 py-1.5 rounded-xl border-2 outline-none" style="background: var(--card); border-color: var(--ink);">
+        <button onclick="searchMapPlace()" class="sketch-btn px-3 py-1.5 text-xs font-bold" style="background: var(--ink); color: var(--card);">Go</button>
+      </div>
+
+      <!-- Google Maps Standard View with Zoom Controls & Blue Current Location Dot -->
+      <div class="sketch-frame overflow-hidden relative" style="background: var(--card);">
+        <div class="relative w-full h-64">
+          <iframe
+            title="Google Maps Standard Mode"
+            src="${gmapsSrc}"
+            class="w-full h-full border-0"
+            loading="lazy"
+            referrerpolicy="no-referrer-when-downgrade"></iframe>
+
+          <!-- Blue Current Location Dot Badge -->
+          <div class="pointer-events-none absolute top-2.5 left-2.5 px-2.5 py-1 rounded-full border-2 flex items-center gap-1.5 text-[11px] font-bold" style="background: var(--card); border-color: var(--ink);">
+            <span class="w-2.5 h-2.5 rounded-full bg-blue-600 inline-block ring-2 ring-blue-300"></span>
+            <span>Current Location</span>
+          </div>
+
+          <!-- Zoom In / Out Buttons -->
+          <div class="absolute bottom-3 right-2.5 flex flex-col gap-1">
+            <button onclick="adjustMapZoom(1)" title="Zoom in" class="sketch-btn w-8 h-8 font-bold text-base flex items-center justify-center" style="background: var(--card);">+</button>
+            <button onclick="adjustMapZoom(-1)" title="Zoom out" class="sketch-btn w-8 h-8 font-bold text-base flex items-center justify-center" style="background: var(--card);">-</button>
+          </div>
+        </div>
+
+        <!-- Long-Press Zone on Map to Save & Name Favorite Place -->
+        <div
+          onmousedown="startMapLongPress(event)"
+          onmouseup="cancelMapLongPress()"
+          onmouseleave="cancelMapLongPress()"
+          ontouchstart="startMapLongPress(event)"
+          ontouchend="cancelMapLongPress()"
+          class="p-2.5 border-t-2 text-center text-xs font-bold cursor-pointer select-none ink-hatch"
+          style="border-color: var(--ink); background: var(--card-alt);">
+          Long-press here on map to save &amp; name a favorite place
+        </div>
+      </div>
+
+      <!-- Saved Places List -->
+      <div class="sketch-frame p-3 space-y-2" style="background: var(--card);">
+        <div class="text-xs font-bold">Saved Places</div>
+        ${state.savedPlaces.length === 0 ? `<div class="text-xs opacity-70">No saved places yet.</div>` : ''}
+        ${state.savedPlaces.map((p) => `
+          <div class="flex items-center justify-between p-2 rounded-xl border text-xs" style="background: var(--card-alt); border-color: var(--ink);">
+            <button onclick="focusSavedPlace('${p.id}')" class="flex items-center gap-1.5 text-left font-bold flex-1 min-w-0">
+              ${SKETCH_ICONS.pin}
+              <span class="truncate">${escapeHtml(p.name)}</span>
+            </button>
+            <button onclick="deleteSavedPlace('${p.id}')" class="px-2 py-0.5 rounded border text-[10px] font-bold shrink-0" style="border-color: var(--ink);">Remove</button>
+          </div>
+        `).join('')}
+      </div>
+    </div>
+  `;
+}
+
+function locateUserNow() {
+  if (!navigator.geolocation) {
+    state.mapSearchQuery = '';
+    renderMaps();
+    showToast('Centered on blue location dot');
+    return;
+  }
+  navigator.geolocation.getCurrentPosition(
+    (pos) => {
+      state.mapCenterLat = Number(pos.coords.latitude.toFixed(5));
+      state.mapCenterLng = Number(pos.coords.longitude.toFixed(5));
+      state.mapSearchQuery = '';
+      saveAppState();
+      renderMaps();
+      showToast('Updated current location');
+    },
+    () => {
+      state.mapSearchQuery = '';
+      renderMaps();
+      showToast('Centered on current location');
+    }
+  );
+}
+
+function searchMapPlace() {
+  const q = (document.getElementById('mapSearchField').value || '').trim();
+  state.mapSearchQuery = q;
+  saveAppState();
+  renderMaps();
+}
+
+function adjustMapZoom(delta) {
+  state.mapZoom = Math.max(3, Math.min(20, (state.mapZoom || 15) + delta));
+  saveAppState();
+  renderMaps();
+}
+
+function startMapLongPress(e) {
+  clearTimeout(mapLongPressTimer);
+  const clientX = e.touches ? e.touches[0].clientX : e.clientX;
+  const rect = e.currentTarget.getBoundingClientRect();
+  const offsetRatio = rect.width ? (clientX - rect.left) / rect.width - 0.5 : 0;
+
+  mapLongPressTimer = setTimeout(() => {
+    const lat = Number((state.mapCenterLat + (Math.random() - 0.5) * 0.008).toFixed(5));
+    const lng = Number((state.mapCenterLng + offsetRatio * 0.01).toFixed(5));
+    openModal(`
+      <div class="space-y-3">
+        <div class="flex items-center justify-between">
+          <h3 class="text-sm font-bold">Save Favorite Place</h3>
+          <button onclick="closeModal()" class="text-xs font-bold">X</button>
+        </div>
+        <p class="text-xs opacity-75">Pinned spot (${lat}, ${lng})</p>
+        <input id="newFavPlaceName" type="text" placeholder="Name this place..." class="w-full text-xs px-3 py-2 rounded-xl border-2 outline-none" style="background: var(--card-alt); border-color: var(--ink);">
+        <button onclick="confirmSaveFavoritePlace(${lat}, ${lng})" class="sketch-btn w-full py-2 text-xs font-bold" style="background: var(--burst-yellow); color: #163769;">Save Place</button>
+      </div>
+    `);
+  }, 550);
+}
+
+function cancelMapLongPress() {
+  clearTimeout(mapLongPressTimer);
+}
+
+function confirmSaveFavoritePlace(lat, lng) {
+  const name = (document.getElementById('newFavPlaceName').value || '').trim() || 'Favorite Spot';
+  state.savedPlaces.unshift({ id: 'pl-' + Date.now(), name, lat, lng });
+  saveAppState();
+  closeModal();
+  renderMaps();
+  showToast(`Saved "${name}"`);
+}
+
+function focusSavedPlace(id) {
+  const p = state.savedPlaces.find((x) => x.id === id);
+  if (!p) return;
+  state.mapCenterLat = p.lat;
+  state.mapCenterLng = p.lng;
+  state.mapSearchQuery = p.name;
+  saveAppState();
+  renderMaps();
+}
+
+function deleteSavedPlace(id) {
+  state.savedPlaces = state.savedPlaces.filter((p) => p.id !== id);
+  saveAppState();
+  renderMaps();
+}
+
+/* ============================================================================
+   APP 7 & 8: CAMERA (UN-PIXELATED 1990s FILTER, FRONT/BACK, ZOOM) & PHOTOS
+   ============================================================================ */
+let activeCamStream = null;
+let camDrawTimer = null;
+let camCaptureKind = 'photo';
+let isRecordingCamVideo = false;
+let camMediaRecorder = null;
+let camRecordedChunks = [];
+
+function renderCameraShell() {
+  const body = document.getElementById('cameraBody');
+  body.innerHTML = `
+    <div class="space-y-3">
+      <div class="sketch-frame overflow-hidden relative aspect-[4/3] bg-zinc-900">
+        <video id="rawCamVideo" autoplay playsinline muted class="hidden"></video>
+        <canvas id="camOutputCanvas" class="w-full h-full object-cover filter-1990s"></canvas>
+        <div class="absolute top-2 left-2 px-2 py-0.5 rounded bg-black/65 text-white text-[10px] font-bold">
+          1990s FILTER • ${state.camFacing === 'user' ? 'FRONT' : 'BACK'} • ${state.camZoom.toFixed(1)}x
+        </div>
+        <div id="camRecBadge" class="hidden absolute top-2 right-2 px-2 py-0.5 rounded bg-rose-600 text-white text-[10px] font-bold">
+          REC
+        </div>
+      </div>
+
+      <div class="sketch-frame p-2.5 space-y-2" style="background: var(--card);">
+        <div class="flex items-center justify-between gap-2">
+          <button onclick="switchCamFacing()" class="sketch-btn px-2.5 py-1 text-xs font-bold flex items-center gap-1" style="background: var(--card-alt);">
+            ${SKETCH_ICONS.flip}
+            <span>${state.camFacing === 'user' ? 'Selfie Cam' : 'Back Cam'}</span>
+          </button>
+
+          <div class="flex items-center gap-1">
+            <button onclick="setCamCaptureKind('photo')" class="px-2.5 py-1 rounded-lg border text-xs font-bold ${camCaptureKind === 'photo' ? 'bg-[#f7cf3b] text-[#163769]' : ''}" style="border-color: var(--ink);">Photo</button>
+            <button onclick="setCamCaptureKind('video')" class="px-2.5 py-1 rounded-lg border text-xs font-bold ${camCaptureKind === 'video' ? 'bg-[#e66a3c] text-white' : ''}" style="border-color: var(--ink);">Video</button>
+          </div>
+        </div>
+
+        <div class="flex items-center gap-2 text-xs font-bold">
+          <span>Zoom</span>
+          <input type="range" min="1" max="3" step="0.1" value="${state.camZoom}" oninput="updateCamZoom(this.value)" class="flex-1 accent-[#163769]">
+          <span>${state.camZoom.toFixed(1)}x</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="pt-3 flex flex-col items-center gap-2">
+      <button onclick="pressCamShutter()" class="w-16 h-16 rounded-full border-4 flex items-center justify-center active:scale-95 transition" style="border-color: var(--ink); background: var(--card);">
+        <div class="w-11 h-11 rounded-full" style="background: ${camCaptureKind === 'video' ? '#e66a3c' : 'var(--ink)'};"></div>
+      </button>
+      <span class="text-[11px] opacity-75">1990s Filter: exp -1.6, con +1.2, shd +8.4, sat -1.0, clr +2.5, fade +3.2</span>
+    </div>
+  `;
+}
+
+async function startCamera() {
+  renderCameraShell();
+  const video = document.getElementById('rawCamVideo');
+  const canvas = document.getElementById('camOutputCanvas');
+  if (!canvas) return;
+  const ctx = canvas.getContext('2d');
+
+  canvas.width = 640;
+  canvas.height = 480;
+
+  if (activeCamStream) {
+    activeCamStream.getTracks().forEach((t) => t.stop());
+    activeCamStream = null;
+  }
+
+  try {
+    activeCamStream = await navigator.mediaDevices.getUserMedia({
+      video: { facingMode: state.camFacing, width: { ideal: 640 }, height: { ideal: 480 } },
+      audio: camCaptureKind === 'video'
+    });
+    video.srcObject = activeCamStream;
+    await video.play();
+  } catch (e) {
+    activeCamStream = null;
+  }
+
+  clearInterval(camDrawTimer);
+  camDrawTimer = setInterval(() => {
+    const z = state.camZoom || 1;
+    const sw = canvas.width / z;
+    const sh = canvas.height / z;
+    const sx = (canvas.width - sw) / 2;
+    const sy = (canvas.height - sh) / 2;
+
+    if (activeCamStream && video.readyState >= 2) {
+      ctx.save();
+      if (state.camFacing === 'user') {
+        ctx.translate(canvas.width, 0);
+        ctx.scale(-1, 1);
+      }
+      ctx.drawImage(video, sx, sy, sw, sh, 0, 0, canvas.width, canvas.height);
+      ctx.restore();
+    } else {
+      const g = ctx.createLinearGradient(0, 0, 0, canvas.height);
+      g.addColorStop(0, '#c8d6e5');
+      g.addColorStop(0.58, '#f5e6c8');
+      g.addColorStop(0.6, '#69a83c');
+      g.addColorStop(1, '#3f6212');
+      ctx.fillStyle = g;
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+      ctx.fillStyle = 'rgba(247, 207, 59, 0.7)';
+      ctx.beginPath();
+      ctx.arc(480 * (1 / z) + sx * 0.2, 110, 42, 0, Math.PI * 2);
+      ctx.fill();
+    }
+
+    ctx.fillStyle = 'rgba(255, 245, 224, 0.08)';
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
+    ctx.fillStyle = 'rgba(24, 20, 16, 0.05)';
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
+  }, 45);
+}
+
+function stopCamera() {
+  clearInterval(camDrawTimer);
+  if (activeCamStream) {
+    activeCamStream.getTracks().forEach((t) => t.stop());
+    activeCamStream = null;
+  }
+}
+
+function switchCamFacing() {
+  state.camFacing = state.camFacing === 'user' ? 'environment' : 'user';
+  saveAppState();
+  startCamera();
+}
+
+function setCamCaptureKind(k) {
+  camCaptureKind = k;
+  renderCameraShell();
+}
+
+function updateCamZoom(val) {
+  state.camZoom = parseFloat(val) || 1;
+  saveAppState();
+  renderCameraShell();
+}
+
+function pressCamShutter() {
+  const canvas = document.getElementById('camOutputCanvas');
+  if (!canvas) return;
+
+  if (camCaptureKind === 'photo') {
+    const url = canvas.toDataURL('image/jpeg', 0.88);
+    state.photos.unshift({
+      id: 'ph-' + Date.now(),
+      kind: 'photo',
+      album: state.activeAlbum === 'All Photos' ? 'All Photos' : state.activeAlbum,
+      url,
+      date: nowLabel()
+    });
+    saveAppState();
+    playBeep(500);
+    showToast('Photo saved to Photos');
+    return;
+  }
+
+  const badge = document.getElementById('camRecBadge');
+  if (!isRecordingCamVideo) {
+    isRecordingCamVideo = true;
+    camRecordedChunks = [];
+    if (badge) badge.classList.remove('hidden');
+    try {
+      const stream = canvas.captureStream(24);
+      const mimeType = MediaRecorder.isTypeSupported('video/webm;codecs=vp8') ? 'video/webm;codecs=vp8' : 'video/webm';
+      camMediaRecorder = new MediaRecorder(stream, { mimeType });
+      camMediaRecorder.ondataavailable = (ev) => {
+        if (ev.data && ev.data.size > 0) camRecordedChunks.push(ev.data);
+      };
+      camMediaRecorder.onstop = () => {
+        const blob = new Blob(camRecordedChunks, { type: 'video/webm' });
+        const url = URL.createObjectURL(blob);
+        state.photos.unshift({
+          id: 'vd-' + Date.now(),
+          kind: 'video',
+          album: state.activeAlbum === 'All Photos' ? 'All Photos' : state.activeAlbum,
+          url,
+          date: nowLabel()
+        });
+        saveAppState();
+        showToast('Video saved to Photos');
+      };
+      camMediaRecorder.start();
+    } catch (e) {
+      isRecordingCamVideo = false;
+      if (badge) badge.classList.add('hidden');
+      showToast('Video recording unsupported in this browser');
+    }
+  } else {
+    isRecordingCamVideo = false;
+    if (badge) badge.classList.add('hidden');
+    if (camMediaRecorder && camMediaRecorder.state !== 'inactive') {
+      camMediaRecorder.stop();
+    }
+  }
+}
+
+/* ============================================================================
+   APP 8: PHOTOS (ALBUMS, VIDEO PLAYBACK & DOUBLE DELETE PHOTO / ALBUM)
+   ============================================================================ */
+function renderPhotos() {
+  const body = document.getElementById('photosBody');
+  const filtered = state.activeAlbum === 'All Photos'
+    ? state.photos
+    : state.photos.filter((p) => p.album === state.activeAlbum);
+
+  body.innerHTML = `
+    <div class="anim-pop space-y-3.5">
+      <div class="flex items-center gap-1.5 overflow-x-auto pb-1 scroll-thin">
+        ${state.albums.map((alb) => `
+          <div class="flex items-center gap-1 shrink-0">
+            <button onclick="selectPhotoAlbum('${escapeHtml(alb)}')"
+              class="px-2.5 py-1 rounded-full border-2 text-xs font-bold"
+              style="border-color: var(--ink); background: ${state.activeAlbum === alb ? 'var(--burst-yellow)' : 'var(--card)'}; color: ${state.activeAlbum === alb ? '#163769' : 'var(--ink)'};">
+              ${escapeHtml(alb)}
+            </button>
+            ${alb !== 'All Photos' ? `
+              <button onclick="confirmDeleteAlbum('${escapeHtml(alb)}')" title="Delete Album" class="p-1 rounded-full border" style="border-color: var(--ink); background: var(--card);">
+                ${SKETCH_ICONS.trash}
+              </button>
+            ` : ''}
+          </div>
+        `).join('')}
+        <button onclick="openCreateAlbumModal()" class="sketch-btn px-2.5 py-1 text-xs font-bold shrink-0" style="background: var(--card-alt);">+ Album</button>
+      </div>
+
+      ${filtered.length === 0 ? `
+        <div class="sketch-frame p-6 text-center space-y-2" style="background: var(--card);">
+          <div class="text-xs font-bold">No photos or videos here yet.</div>
+          <button onclick="openApp('camera')" class="sketch-btn px-4 py-1.5 text-xs font-bold" style="background: var(--burst-yellow); color: #163769;">Open Camera</button>
+        </div>
+      ` : `
+        <div class="space-y-3">
+          ${filtered.map((item) => `
+            <div class="sketch-frame overflow-hidden" style="background: var(--card);">
+              ${item.kind === 'video'
+                ? `<video src="${item.url}" controls playsinline preload="metadata" class="w-full max-h-56 bg-black"></video>`
+                : `<img src="${item.url}" alt="Capture" onclick="viewPhotoFullscreen('${item.id}')" class="w-full max-h-56 object-cover cursor-pointer">`
+              }
+              <div class="p-2.5 flex items-center justify-between gap-2 text-xs">
+                <span class="opacity-75">${escapeHtml(item.date || '')}</span>
+                <div class="flex items-center gap-1.5">
+                  <a href="${item.url}" download="pocketos-${item.id}.${item.kind === 'video' ? 'webm' : 'jpg'}" class="sketch-btn px-2.5 py-1 text-[11px] font-bold" style="background: var(--card-alt);">Save</a>
+                  <button onclick="confirmDeletePhoto('${item.id}')" class="sketch-btn px-2.5 py-1 text-[11px] font-bold" style="background: var(--coral-warm); color: #ffffff;">Delete</button>
+                </div>
+              </div>
+            </div>
+          `).join('')}
+        </div>
+      `}
+    </div>
+  `;
+}
+
+function selectPhotoAlbum(alb) {
+  state.activeAlbum = alb;
+  renderPhotos();
+}
+
+function openCreateAlbumModal() {
+  openModal(`
+    <div class="space-y-3">
+      <h3 class="text-sm font-bold">New Album</h3>
+      <input id="albumNameField" type="text" placeholder="Album name..." class="w-full text-xs px-3 py-2 rounded-xl border-2 outline-none" style="background: var(--card-alt); border-color: var(--ink);">
+      <button onclick="submitNewAlbum()" class="sketch-btn w-full py-2 text-xs font-bold" style="background: var(--ink); color: var(--card);">Create Album</button>
+    </div>
+  `);
+}
+
+function submitNewAlbum() {
+  const name = (document.getElementById('albumNameField').value || '').trim();
+  if (!name) return;
+  if (!state.albums.includes(name)) state.albums.push(name);
+  state.activeAlbum = name;
+  saveAppState();
+  closeModal();
+  renderPhotos();
+}
+
+function confirmDeleteAlbum(alb) {
+  if (alb === 'All Photos') return;
+  doubleConfirmDelete(`Album "${alb}"`, () => {
+    state.albums = state.albums.filter((a) => a !== alb);
+    state.photos.forEach((p) => {
+      if (p.album === alb) p.album = 'All Photos';
+    });
+    if (state.activeAlbum === alb) state.activeAlbum = 'All Photos';
+    saveAppState();
+    renderPhotos();
+    showToast('Album deleted');
+  });
+}
+
+function confirmDeletePhoto(id) {
+  const item = state.photos.find((p) => p.id === id);
+  if (!item) return;
+  doubleConfirmDelete(item.kind === 'video' ? 'Video' : 'Photo', () => {
+    state.photos = state.photos.filter((p) => p.id !== id);
+    saveAppState();
+    renderPhotos();
+    showToast('Deleted');
+  });
+}
+
+function viewPhotoFullscreen(id) {
+  const item = state.photos.find((p) => p.id === id);
+  if (!item) return;
+  openModal(`
+    <div class="space-y-2.5">
+      <div class="flex items-center justify-between">
+        <span class="text-xs font-bold">${escapeHtml(item.date || '')}</span>
+        <button onclick="closeModal()" class="text-xs font-bold">X</button>
+      </div>
+      <img src="${item.url}" alt="Photo" class="w-full rounded-xl">
+    </div>
+  `);
+}
+
+/* ============================================================================
+   HELPERS & INITIALIZATION
+   ============================================================================ */
+function readFileAsDataUrl(file) {
+  return new Promise((resolve) => {
+    const reader = new FileReader();
+    reader.onload = () => resolve(reader.result);
+    reader.onerror = () => resolve('');
+    reader.readAsDataURL(file);
+  });
+}
+
+function nowLabel() {
+  return new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+}
+
+function injectHeaderIcons() {
+  document.getElementById('icoSignal').innerHTML = SKETCH_ICONS.signal;
+  document.getElementById('icoBattery').innerHTML = SKETCH_ICONS.battery;
+  document.getElementById('icoSun').innerHTML = SKETCH_ICONS.sun;
+  document.getElementById('icoMoon').innerHTML = SKETCH_ICONS.moon;
+  document.getElementById('icoBackJournal').innerHTML = SKETCH_ICONS.back;
+  document.getElementById('icoBackBooks').innerHTML = SKETCH_ICONS.back;
+  document.getElementById('icoBackMusic').innerHTML = SKETCH_ICONS.back;
+  document.getElementById('icoBackPeople').innerHTML = SKETCH_ICONS.back;
+  document.getElementById('icoBackResearch').innerHTML = SKETCH_ICONS.back;
+  document.getElementById('icoBackMaps').innerHTML = SKETCH_ICONS.back;
+  document.getElementById('icoBackCamera').innerHTML = SKETCH_ICONS.back;
+  document.getElementById('icoBackPhotos').innerHTML = SKETCH_ICONS.back;
+  document.getElementById('icoGalleryMini').innerHTML = SKETCH_ICONS.photos;
+  document.getElementById('icoCamMini').innerHTML = SKETCH_ICONS.cam;
+}
+
+window.onload = function () {
+  injectHeaderIcons();
+  renderSwatches();
+  applyThemeAndWallpaper();
+  renderHomeScreen();
+  startClockAndBattery();
+};
+</script>
+</body>
+</html>
